@@ -1,0 +1,843 @@
+[
+  {
+    "id": 1,
+    "kind": "jupiter",
+    "label": "Jupiter market BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4-UP",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/markets/BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4-UP",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:34.171Z",
+    "durationMs": 105,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "151eddd572ef7acaf10ede1c4a60e890e67880e2ab7b8b3d67552a3c810ff087",
+    "response": {
+      "provider": "bisonfi",
+      "marketId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4-UP",
+      "status": "closed",
+      "lifecycleStatus": "settled",
+      "tradable": false,
+      "result": "no",
+      "marketResultPubkey": null,
+      "title": "Up",
+      "openTime": 1796307300,
+      "closeTime": 1796308200,
+      "isTeamMarket": true,
+      "marketOptions": [
+        {
+          "label": "Up",
+          "buyYes": true
+        }
+      ],
+      "outcomeSide": "up",
+      "sideLabel": "Up",
+      "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+      "rulesSecondary": "",
+      "resolveAt": null,
+      "imageUrl": null,
+      "outcomeMint": "FCj2uqha8sG231oqnr189WtZxm5Lf5hjA69XAGPnuaVY",
+      "marketPda": "GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+      "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "eventId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4"
+    }
+  },
+  {
+    "id": 2,
+    "kind": "jupiter",
+    "label": "Jupiter event BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/events/BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:36.271Z",
+    "durationMs": 54,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "c3d0fdbe67f998dbdea91fb0515966207af4d9e0d4c9d90b74692e08a3ba4c57",
+    "response": {
+      "eventId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+      "isActive": false,
+      "isLive": false,
+      "category": "crypto",
+      "subcategory": "btc",
+      "tags": [
+        "crypto",
+        "15m"
+      ],
+      "metadata": {
+        "title": "Bitcoin Up/Down (15m)",
+        "isLive": false,
+        "series": "btc",
+        "eventId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+        "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "subtitle": "",
+        "closeTime": "2026-12-03T14:30:00.000Z"
+      },
+      "volumeUsd": "0",
+      "volume24hr": "0",
+      "beginAt": "1796307300",
+      "closeCondition": "This market will close and expire after a winner is declared.",
+      "rulesPdf": "",
+      "markets": [
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4-DOWN",
+          "status": "closed",
+          "lifecycleStatus": "settled",
+          "tradable": false,
+          "result": "yes",
+          "marketResultPubkey": null,
+          "title": "Down",
+          "openTime": 1796307300,
+          "closeTime": 1796308200,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Down",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "down",
+          "sideLabel": "Down",
+          "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "FseZQQUPuqAMiFGKut7a2nnum9L9d7Xssn2qM1gRuwah",
+          "marketPda": "GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        },
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4-UP",
+          "status": "closed",
+          "lifecycleStatus": "settled",
+          "tradable": false,
+          "result": "no",
+          "marketResultPubkey": null,
+          "title": "Up",
+          "openTime": 1796307300,
+          "closeTime": 1796308200,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Up",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "up",
+          "sideLabel": "Up",
+          "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "FCj2uqha8sG231oqnr189WtZxm5Lf5hjA69XAGPnuaVY",
+          "marketPda": "GBRt3pgqTyRFYDzuYtSiDu3wyQDgavHNznf8KvDaoeU4",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        }
+      ],
+      "sportsMarketGroups": []
+    }
+  },
+  {
+    "id": 3,
+    "kind": "coinbase",
+    "label": "Coinbase BTC-USD 1m candles",
+    "method": "GET",
+    "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=1796307240&end=1796308260",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:36.325Z",
+    "durationMs": 140,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "a5efb3c9bc17588ba4bb943d09fa26218dfde70295af1ad4bc3d5c6f2bfc2f80",
+    "response": [
+      [
+        1796308260,
+        52956.27,
+        53315.32,
+        53149.93,
+        53046.66,
+        280.43385707
+      ],
+      [
+        1796308200,
+        52756.46,
+        53241.9,
+        52771.19,
+        53147.79,
+        137.46797787
+      ],
+      [
+        1796308140,
+        52666.52,
+        52795.58,
+        52764.62,
+        52772.72,
+        138.9947965
+      ],
+      [
+        1796308080,
+        52700.02,
+        52891.6,
+        52700.02,
+        52773.1,
+        125.89580249
+      ],
+      [
+        1796308020,
+        52650,
+        52773.66,
+        52771.49,
+        52698.97,
+        69.09882678
+      ],
+      [
+        1796307960,
+        52720.01,
+        52807.94,
+        52739.78,
+        52771.49,
+        64.1289935
+      ],
+      [
+        1796307900,
+        52695.63,
+        52784.17,
+        52746.38,
+        52739.88,
+        75.39042671
+      ],
+      [
+        1796307840,
+        52642.77,
+        52761.74,
+        52747.65,
+        52753.57,
+        87.30441711
+      ],
+      [
+        1796307780,
+        52650.84,
+        52813.76,
+        52741.18,
+        52745.67,
+        69.90176094
+      ],
+      [
+        1796307720,
+        52653.33,
+        52785.32,
+        52773.29,
+        52741.19,
+        82.9133252
+      ],
+      [
+        1796307660,
+        52712.12,
+        52970.83,
+        52970.83,
+        52771.75,
+        78.70149584
+      ],
+      [
+        1796307600,
+        52921.56,
+        53072.72,
+        52921.56,
+        52968.28,
+        62.59237791
+      ],
+      [
+        1796307540,
+        52826.54,
+        53026.14,
+        52871.74,
+        52936,
+        63.44614904
+      ],
+      [
+        1796307480,
+        52793.89,
+        52932.18,
+        52924.98,
+        52871.43,
+        192.2709057
+      ],
+      [
+        1796307420,
+        52885.99,
+        53098.4,
+        53043.65,
+        52924.98,
+        174.58828717
+      ],
+      [
+        1796307360,
+        53026.78,
+        53301.02,
+        53228.38,
+        53026.78,
+        98.80470955
+      ],
+      [
+        1796307300,
+        53011.47,
+        53289.95,
+        53077.64,
+        53230.32,
+        110.89692383
+      ],
+      [
+        1796307240,
+        53023.32,
+        53162.76,
+        53157.46,
+        53078.01,
+        113.50883331
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "kind": "kraken",
+    "label": "Kraken XBTUSD 1m OHLC",
+    "method": "GET",
+    "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1&since=1796307240",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:36.466Z",
+    "durationMs": 195,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "0b1fba512e61e70e487bd84863ac63591d2615ae4eb8d43c761a0d42d7fdd02b",
+    "response": {
+      "error": [],
+      "result": {
+        "XXBTZUSD": [
+          [
+            1796307240,
+            "53158.6",
+            "53175.7",
+            "53031.5",
+            "53084.4",
+            "53086.8",
+            "23.83421942",
+            447
+          ],
+          [
+            1796307300,
+            "53084.3",
+            "53300.0",
+            "53013.9",
+            "53252.0",
+            "53126.7",
+            "16.14106229",
+            504
+          ],
+          [
+            1796307360,
+            "53237.6",
+            "53308.3",
+            "53049.9",
+            "53054.2",
+            "53205.9",
+            "22.37892515",
+            451
+          ],
+          [
+            1796307420,
+            "53054.2",
+            "53112.4",
+            "52905.4",
+            "52941.4",
+            "52976.6",
+            "17.78719492",
+            462
+          ],
+          [
+            1796307480,
+            "52932.4",
+            "52932.4",
+            "52810.2",
+            "52877.7",
+            "52876.6",
+            "12.99245524",
+            454
+          ],
+          [
+            1796307540,
+            "52888.5",
+            "53042.2",
+            "52839.5",
+            "52938.6",
+            "52922.7",
+            "12.53788885",
+            403
+          ],
+          [
+            1796307600,
+            "52941.0",
+            "53087.4",
+            "52941.0",
+            "52978.5",
+            "53045.7",
+            "10.49885615",
+            323
+          ],
+          [
+            1796307660,
+            "52984.4",
+            "52984.4",
+            "52729.2",
+            "52789.9",
+            "52824.2",
+            "25.19614910",
+            495
+          ],
+          [
+            1796307720,
+            "52774.3",
+            "52795.9",
+            "52656.8",
+            "52756.4",
+            "52713.3",
+            "20.69146280",
+            461
+          ],
+          [
+            1796307780,
+            "52770.2",
+            "52825.1",
+            "52649.5",
+            "52745.1",
+            "52734.2",
+            "5.96121709",
+            299
+          ],
+          [
+            1796307840,
+            "52750.1",
+            "52779.7",
+            "52643.3",
+            "52765.8",
+            "52729.3",
+            "12.63754538",
+            336
+          ],
+          [
+            1796307900,
+            "52764.6",
+            "52797.5",
+            "52710.4",
+            "52758.7",
+            "52760.0",
+            "7.27550314",
+            308
+          ],
+          [
+            1796307960,
+            "52753.6",
+            "52819.0",
+            "52727.1",
+            "52790.1",
+            "52773.2",
+            "9.13171868",
+            273
+          ],
+          [
+            1796308020,
+            "52781.9",
+            "52790.6",
+            "52673.9",
+            "52734.5",
+            "52727.9",
+            "5.30481151",
+            266
+          ],
+          [
+            1796308080,
+            "52705.7",
+            "52888.1",
+            "52701.9",
+            "52813.3",
+            "52803.2",
+            "17.84113684",
+            360
+          ],
+          [
+            1796308140,
+            "52779.7",
+            "52805.4",
+            "52676.9",
+            "52753.7",
+            "52753.5",
+            "38.22656092",
+            530
+          ],
+          [
+            1796308200,
+            "52781.9",
+            "53288.3",
+            "52781.9",
+            "53116.6",
+            "53080.7",
+            "86.68936957",
+            878
+          ],
+          [
+            1796308260,
+            "53106.2",
+            "53320.0",
+            "52969.8",
+            "53056.5",
+            "53160.9",
+            "42.86414264",
+            620
+          ],
+          [
+            1796308320,
+            "53030.7",
+            "53149.0",
+            "52831.1",
+            "52893.6",
+            "52992.9",
+            "25.11580309",
+            461
+          ],
+          [
+            1796308380,
+            "52879.9",
+            "53277.1",
+            "52858.4",
+            "53230.9",
+            "53110.3",
+            "12.58052672",
+            386
+          ],
+          [
+            1796308440,
+            "53240.9",
+            "53613.0",
+            "53240.9",
+            "53559.6",
+            "53492.9",
+            "53.47703656",
+            564
+          ],
+          [
+            1796308500,
+            "53533.7",
+            "53827.9",
+            "53319.6",
+            "53424.6",
+            "53658.5",
+            "91.43435768",
+            1080
+          ],
+          [
+            1796308560,
+            "53425.2",
+            "53441.9",
+            "53219.2",
+            "53362.9",
+            "53321.4",
+            "23.33482609",
+            495
+          ],
+          [
+            1796308620,
+            "53361.1",
+            "53556.9",
+            "53353.6",
+            "53409.3",
+            "53461.4",
+            "11.89012606",
+            413
+          ],
+          [
+            1796308680,
+            "53409.2",
+            "53582.8",
+            "53354.2",
+            "53528.8",
+            "53500.4",
+            "23.45975279",
+            408
+          ],
+          [
+            1796308740,
+            "53495.2",
+            "53634.0",
+            "53426.5",
+            "53598.1",
+            "53522.5",
+            "24.73271079",
+            426
+          ],
+          [
+            1796308800,
+            "53561.9",
+            "53700.0",
+            "53449.4",
+            "53529.6",
+            "53542.8",
+            "33.51507410",
+            472
+          ],
+          [
+            1796308860,
+            "53529.1",
+            "53555.6",
+            "53300.5",
+            "53322.9",
+            "53417.4",
+            "16.86124081",
+            441
+          ],
+          [
+            1796308920,
+            "53334.2",
+            "53338.9",
+            "52920.6",
+            "52961.0",
+            "53101.1",
+            "32.03934243",
+            522
+          ],
+          [
+            1796308980,
+            "52953.4",
+            "53003.6",
+            "52804.6",
+            "52804.6",
+            "52910.5",
+            "41.90307363",
+            514
+          ],
+          [
+            1796309040,
+            "52820.2",
+            "52845.4",
+            "52575.9",
+            "52729.7",
+            "52711.2",
+            "65.39891023",
+            744
+          ],
+          [
+            1796309100,
+            "52732.8",
+            "52732.8",
+            "52232.4",
+            "52236.0",
+            "52479.4",
+            "56.12033177",
+            789
+          ],
+          [
+            1796309160,
+            "52254.5",
+            "52485.2",
+            "52099.0",
+            "52451.6",
+            "52257.0",
+            "86.94152273",
+            867
+          ],
+          [
+            1796309220,
+            "52484.1",
+            "52708.2",
+            "52287.5",
+            "52495.4",
+            "52427.2",
+            "75.81719447",
+            916
+          ],
+          [
+            1796309280,
+            "52491.1",
+            "52502.1",
+            "52205.5",
+            "52241.1",
+            "52353.1",
+            "29.14144043",
+            482
+          ],
+          [
+            1796309340,
+            "52213.3",
+            "52341.9",
+            "52167.8",
+            "52186.9",
+            "52245.2",
+            "29.06457709",
+            421
+          ],
+          [
+            1796309400,
+            "52221.2",
+            "52424.1",
+            "52160.8",
+            "52308.3",
+            "52243.9",
+            "26.98270284",
+            446
+          ],
+          [
+            1796309460,
+            "52318.3",
+            "52628.8",
+            "52317.6",
+            "52524.2",
+            "52489.7",
+            "13.88037436",
+            433
+          ],
+          [
+            1796309520,
+            "52516.3",
+            "52551.5",
+            "52362.8",
+            "52434.5",
+            "52468.9",
+            "46.48301763",
+            398
+          ],
+          [
+            1796309580,
+            "52413.2",
+            "52448.1",
+            "52320.9",
+            "52395.0",
+            "52379.0",
+            "13.44407228",
+            355
+          ],
+          [
+            1796309640,
+            "52372.4",
+            "52958.8",
+            "52359.8",
+            "52611.5",
+            "52608.5",
+            "167.11250051",
+            556
+          ],
+          [
+            1796309700,
+            "52611.5",
+            "52841.9",
+            "52585.3",
+            "52808.6",
+            "52715.0",
+            "6.66438824",
+            366
+          ],
+          [
+            1796309760,
+            "52813.8",
+            "53085.8",
+            "52770.7",
+            "52995.5",
+            "52975.3",
+            "9.22865028",
+            427
+          ],
+          [
+            1796309820,
+            "53009.7",
+            "53087.6",
+            "52880.6",
+            "52912.2",
+            "52998.5",
+            "25.06677640",
+            569
+          ],
+          [
+            1796309880,
+            "52920.1",
+            "52933.8",
+            "52722.0",
+            "52786.6",
+            "52796.7",
+            "8.97951658",
+            304
+          ],
+          [
+            1796309940,
+            "52796.3",
+            "52931.9",
+            "52620.5",
+            "52757.0",
+            "52711.6",
+            "29.49045015",
+            587
+          ],
+          [
+            1796310000,
+            "52757.0",
+            "52865.2",
+            "52657.4",
+            "52756.3",
+            "52742.7",
+            "14.04232354",
+            433
+          ],
+          [
+            1796310060,
+            "52739.3",
+            "52754.5",
+            "52551.1",
+            "52699.6",
+            "52671.7",
+            "10.27357314",
+            311
+          ],
+          [
+            1796310120,
+            "52700.6",
+            "52821.5",
+            "52554.4",
+            "52604.5",
+            "52730.3",
+            "12.89136264",
+            325
+          ],
+          [
+            1796310180,
+            "52581.1",
+            "52648.1",
+            "52500.0",
+            "52553.0",
+            "52568.2",
+            "5.14584255",
+            274
+          ],
+          [
+            1796310240,
+            "52551.4",
+            "52822.9",
+            "52412.7",
+            "52817.4",
+            "52629.6",
+            "16.98755093",
+            564
+          ],
+          [
+            1796310300,
+            "52822.5",
+            "52869.3",
+            "52717.7",
+            "52832.4",
+            "52827.2",
+            "5.87984826",
+            290
+          ]
+        ],
+        "last": 1796310240
+      }
+    }
+  }
+]

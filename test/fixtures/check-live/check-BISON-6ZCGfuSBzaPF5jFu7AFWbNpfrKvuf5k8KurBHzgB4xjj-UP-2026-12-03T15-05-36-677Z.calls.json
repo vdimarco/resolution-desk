@@ -1,0 +1,513 @@
+[
+  {
+    "id": 1,
+    "kind": "jupiter",
+    "label": "Jupiter market BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj-UP",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/markets/BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj-UP",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:36.678Z",
+    "durationMs": 74,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "853f0f1a8310dfd6ba7241c7a80326ba28f487badabc8d5a5210a03e58a38ec5",
+    "response": {
+      "provider": "bisonfi",
+      "marketId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj-UP",
+      "status": "closed",
+      "lifecycleStatus": "settled",
+      "tradable": false,
+      "result": "no",
+      "marketResultPubkey": null,
+      "title": "Up",
+      "openTime": 1796308800,
+      "closeTime": 1796309100,
+      "isTeamMarket": true,
+      "marketOptions": [
+        {
+          "label": "Up",
+          "buyYes": true
+        }
+      ],
+      "outcomeSide": "up",
+      "sideLabel": "Up",
+      "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+      "rulesSecondary": "",
+      "resolveAt": null,
+      "imageUrl": null,
+      "outcomeMint": "23xNEmd4eCusr3ecVN3AdJKPFzqaDTernetvfo88GAuw",
+      "marketPda": "6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+      "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "eventId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj"
+    }
+  },
+  {
+    "id": 2,
+    "kind": "jupiter",
+    "label": "Jupiter event BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/events/BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:38.778Z",
+    "durationMs": 64,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "598e8c4492650429af1c15fd2c90a38a8d3ac9344d3e24363bb6e2b2b2bc3015",
+    "response": {
+      "eventId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+      "isActive": false,
+      "isLive": false,
+      "category": "crypto",
+      "subcategory": "btc",
+      "tags": [
+        "crypto",
+        "5m"
+      ],
+      "metadata": {
+        "title": "Bitcoin Up/Down (5m)",
+        "isLive": false,
+        "series": "btc",
+        "eventId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+        "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "subtitle": "",
+        "closeTime": "2026-12-03T14:45:00.000Z"
+      },
+      "volumeUsd": "0",
+      "volume24hr": "0",
+      "beginAt": "1796308800",
+      "closeCondition": "This market will close and expire after a winner is declared.",
+      "rulesPdf": "",
+      "markets": [
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj-DOWN",
+          "status": "closed",
+          "lifecycleStatus": "settled",
+          "tradable": false,
+          "result": "yes",
+          "marketResultPubkey": null,
+          "title": "Down",
+          "openTime": 1796308800,
+          "closeTime": 1796309100,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Down",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "down",
+          "sideLabel": "Down",
+          "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "AmUNzuvakxHZ67XLAAExhgmEqZaumn7nkZAiDdLvPzSH",
+          "marketPda": "6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        },
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj-UP",
+          "status": "closed",
+          "lifecycleStatus": "settled",
+          "tradable": false,
+          "result": "no",
+          "marketResultPubkey": null,
+          "title": "Up",
+          "openTime": 1796308800,
+          "closeTime": 1796309100,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Up",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "up",
+          "sideLabel": "Up",
+          "rulesPrimary": "This market will resolve to \"Up\" if the Bitcoin price at the end of the time range specified in the title is greater than or equal to the price at the beginning of that range. Otherwise, it will resolve to \"Down\".\nThe resolution source for this market is information from Chainlink, specifically the BTC/USD data stream available at https://data.chain.link/streams/btc-usd.\nPlease note that this market is about the price according to Chainlink data stream BTC/USD, not according to other sources or spot markets.",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "23xNEmd4eCusr3ecVN3AdJKPFzqaDTernetvfo88GAuw",
+          "marketPda": "6ZCGfuSBzaPF5jFu7AFWbNpfrKvuf5k8KurBHzgB4xjj",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        }
+      ],
+      "sportsMarketGroups": []
+    }
+  },
+  {
+    "id": 3,
+    "kind": "coinbase",
+    "label": "Coinbase BTC-USD 1m candles",
+    "method": "GET",
+    "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=1796308740&end=1796309160",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:38.843Z",
+    "durationMs": 85,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "67791d15e7d8eb813fe63f273db48cb1f77667fd1580bc9960e8080c579e5390",
+    "response": [
+      [
+        1796309160,
+        52108.83,
+        52463.02,
+        52264.42,
+        52422.53,
+        130.36478637
+      ],
+      [
+        1796309100,
+        52244.22,
+        52692.92,
+        52692.92,
+        52248.7,
+        78.99644338
+      ],
+      [
+        1796309040,
+        52542.76,
+        52833.16,
+        52803.07,
+        52695.45,
+        82.32230215
+      ],
+      [
+        1796308980,
+        52800,
+        53000,
+        52939.58,
+        52800,
+        104.31413725
+      ],
+      [
+        1796308920,
+        52895.91,
+        53343.14,
+        53297.06,
+        52936.54,
+        87.03948713
+      ],
+      [
+        1796308860,
+        53279.31,
+        53527.18,
+        53522.04,
+        53297.05,
+        81.0359946
+      ],
+      [
+        1796308800,
+        53437.04,
+        53671.05,
+        53572,
+        53524.36,
+        89.13509164
+      ],
+      [
+        1796308740,
+        53403.81,
+        53631.87,
+        53477.28,
+        53578.99,
+        149.03710732
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "kind": "kraken",
+    "label": "Kraken XBTUSD 1m OHLC",
+    "method": "GET",
+    "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1&since=1796308740",
+    "auth": "none",
+    "fetchedAt": "2026-12-03T15:05:38.928Z",
+    "durationMs": 171,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "011b8b1cea5e6d5371b9181719bf2ad5d78525c5e0e2684db0c9fe6e0581cde4",
+    "response": {
+      "error": [],
+      "result": {
+        "XXBTZUSD": [
+          [
+            1796308740,
+            "53495.2",
+            "53634.0",
+            "53426.5",
+            "53598.1",
+            "53522.5",
+            "24.73271079",
+            426
+          ],
+          [
+            1796308800,
+            "53561.9",
+            "53700.0",
+            "53449.4",
+            "53529.6",
+            "53542.8",
+            "33.51507410",
+            472
+          ],
+          [
+            1796308860,
+            "53529.1",
+            "53555.6",
+            "53300.5",
+            "53322.9",
+            "53417.4",
+            "16.86124081",
+            441
+          ],
+          [
+            1796308920,
+            "53334.2",
+            "53338.9",
+            "52920.6",
+            "52961.0",
+            "53101.1",
+            "32.03934243",
+            522
+          ],
+          [
+            1796308980,
+            "52953.4",
+            "53003.6",
+            "52804.6",
+            "52804.6",
+            "52910.5",
+            "41.90307363",
+            514
+          ],
+          [
+            1796309040,
+            "52820.2",
+            "52845.4",
+            "52575.9",
+            "52729.7",
+            "52711.2",
+            "65.39891023",
+            744
+          ],
+          [
+            1796309100,
+            "52732.8",
+            "52732.8",
+            "52232.4",
+            "52236.0",
+            "52479.4",
+            "56.12033177",
+            789
+          ],
+          [
+            1796309160,
+            "52254.5",
+            "52485.2",
+            "52099.0",
+            "52451.6",
+            "52257.0",
+            "86.94152273",
+            867
+          ],
+          [
+            1796309220,
+            "52484.1",
+            "52708.2",
+            "52287.5",
+            "52495.4",
+            "52427.2",
+            "75.81719447",
+            916
+          ],
+          [
+            1796309280,
+            "52491.1",
+            "52502.1",
+            "52205.5",
+            "52241.1",
+            "52353.1",
+            "29.14144043",
+            482
+          ],
+          [
+            1796309340,
+            "52213.3",
+            "52341.9",
+            "52167.8",
+            "52186.9",
+            "52245.2",
+            "29.06457709",
+            421
+          ],
+          [
+            1796309400,
+            "52221.2",
+            "52424.1",
+            "52160.8",
+            "52308.3",
+            "52243.9",
+            "26.98270284",
+            446
+          ],
+          [
+            1796309460,
+            "52318.3",
+            "52628.8",
+            "52317.6",
+            "52524.2",
+            "52489.7",
+            "13.88037436",
+            433
+          ],
+          [
+            1796309520,
+            "52516.3",
+            "52551.5",
+            "52362.8",
+            "52434.5",
+            "52468.9",
+            "46.48301763",
+            398
+          ],
+          [
+            1796309580,
+            "52413.2",
+            "52448.1",
+            "52320.9",
+            "52395.0",
+            "52379.0",
+            "13.44407228",
+            355
+          ],
+          [
+            1796309640,
+            "52372.4",
+            "52958.8",
+            "52359.8",
+            "52611.5",
+            "52608.5",
+            "167.11250051",
+            556
+          ],
+          [
+            1796309700,
+            "52611.5",
+            "52841.9",
+            "52585.3",
+            "52808.6",
+            "52715.0",
+            "6.66438824",
+            366
+          ],
+          [
+            1796309760,
+            "52813.8",
+            "53085.8",
+            "52770.7",
+            "52995.5",
+            "52975.3",
+            "9.22865028",
+            427
+          ],
+          [
+            1796309820,
+            "53009.7",
+            "53087.6",
+            "52880.6",
+            "52912.2",
+            "52998.5",
+            "25.06677640",
+            569
+          ],
+          [
+            1796309880,
+            "52920.1",
+            "52933.8",
+            "52722.0",
+            "52786.6",
+            "52796.7",
+            "8.97951658",
+            304
+          ],
+          [
+            1796309940,
+            "52796.3",
+            "52931.9",
+            "52620.5",
+            "52757.0",
+            "52711.6",
+            "29.49045015",
+            587
+          ],
+          [
+            1796310000,
+            "52757.0",
+            "52865.2",
+            "52657.4",
+            "52756.3",
+            "52742.7",
+            "14.04232354",
+            433
+          ],
+          [
+            1796310060,
+            "52739.3",
+            "52754.5",
+            "52551.1",
+            "52699.6",
+            "52671.7",
+            "10.27357314",
+            311
+          ],
+          [
+            1796310120,
+            "52700.6",
+            "52821.5",
+            "52554.4",
+            "52604.5",
+            "52730.3",
+            "12.89136264",
+            325
+          ],
+          [
+            1796310180,
+            "52581.1",
+            "52648.1",
+            "52500.0",
+            "52553.0",
+            "52568.2",
+            "5.14584255",
+            274
+          ],
+          [
+            1796310240,
+            "52551.4",
+            "52822.9",
+            "52412.7",
+            "52817.4",
+            "52629.6",
+            "16.98755093",
+            564
+          ],
+          [
+            1796310300,
+            "52822.5",
+            "52869.3",
+            "52717.7",
+            "52788.5",
+            "52826.4",
+            "6.00749561",
+            304
+          ]
+        ],
+        "last": 1796310240
+      }
+    }
+  }
+]
