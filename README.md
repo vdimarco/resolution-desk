@@ -10,7 +10,7 @@ It does not trade, sign, or connect a wallet. It needs no API keys.
 
 ## Demo and findings
 
-- Demo video (78 s, captioned): [docs/demo.mp4](docs/demo.mp4)
+- Demo video (93 s, narrated, with captions): [docs/demo.mp4](docs/demo.mp4)
 - Findings memo, every number cited: [MEMO.md](MEMO.md), also built as a static page in [docs/index.html](docs/index.html) by `bun run src/page.ts`
 - The cited reports and their call ledgers: [evidence/](evidence/)
 
