@@ -1,0 +1,137 @@
+{
+  "generatedAt": "2026-12-05T19:06:09.330Z",
+  "maxEventsPerProvider": 0,
+  "providers": [
+    {
+      "provider": "bisonfi",
+      "calls": [
+        1
+      ],
+      "events": 3,
+      "markets": 6,
+      "truncated": false
+    }
+  ],
+  "markets": [
+    {
+      "marketId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-DOWN",
+      "eventId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Down",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781133300,
+      "closeTime": 1781134200,
+      "secondsSinceClose": 15363369,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[0].markets[0]"
+      }
+    },
+    {
+      "marketId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP",
+      "eventId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Up",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781133300,
+      "closeTime": 1781134200,
+      "secondsSinceClose": 15363369,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[0].markets[1]"
+      }
+    },
+    {
+      "marketId": "BISON-5uTeTxta4gMZqsUYiy1XWbmG6wQQurpsnLZnd5vvWkCh-DOWN",
+      "eventId": "BISON-5uTeTxta4gMZqsUYiy1XWbmG6wQQurpsnLZnd5vvWkCh",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Down",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781136000,
+      "closeTime": 1781136900,
+      "secondsSinceClose": 15360669,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[1].markets[0]"
+      }
+    },
+    {
+      "marketId": "BISON-5uTeTxta4gMZqsUYiy1XWbmG6wQQurpsnLZnd5vvWkCh-UP",
+      "eventId": "BISON-5uTeTxta4gMZqsUYiy1XWbmG6wQQurpsnLZnd5vvWkCh",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Up",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781136000,
+      "closeTime": 1781136900,
+      "secondsSinceClose": 15360669,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[1].markets[1]"
+      }
+    },
+    {
+      "marketId": "BISON-5xV8G8eUr3w2jfPx2L7zKf88b3Z5yQKY4FE8zMUjfdJr-DOWN",
+      "eventId": "BISON-5xV8G8eUr3w2jfPx2L7zKf88b3Z5yQKY4FE8zMUjfdJr",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Down",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781141400,
+      "closeTime": 1781142300,
+      "secondsSinceClose": 15355269,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[2].markets[0]"
+      }
+    },
+    {
+      "marketId": "BISON-5xV8G8eUr3w2jfPx2L7zKf88b3Z5yQKY4FE8zMUjfdJr-UP",
+      "eventId": "BISON-5xV8G8eUr3w2jfPx2L7zKf88b3Z5yQKY4FE8zMUjfdJr",
+      "provider": "bisonfi",
+      "eventTitle": "Bitcoin Up/Down (15m)",
+      "marketTitle": "Up",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "lifecycle": "resolving",
+      "lifecycleSource": "api",
+      "result": null,
+      "openTime": 1781141400,
+      "closeTime": 1781142300,
+      "secondsSinceClose": 15355269,
+      "fallbackClause": null,
+      "source": {
+        "call": 1,
+        "path": "data[2].markets[1]"
+      }
+    }
+  ]
+}

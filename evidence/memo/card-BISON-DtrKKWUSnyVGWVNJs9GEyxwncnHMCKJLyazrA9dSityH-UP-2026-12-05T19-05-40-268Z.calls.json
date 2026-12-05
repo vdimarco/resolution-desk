@@ -1,0 +1,219 @@
+[
+  {
+    "id": 1,
+    "kind": "jupiter",
+    "label": "Jupiter market BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/markets/BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP",
+    "auth": "none",
+    "fetchedAt": "2026-12-05T19:05:40.269Z",
+    "durationMs": 123,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "e253712e57912477af66060c4a715f4550dbf4d37b733d61c05420ec9b63165f",
+    "response": {
+      "provider": "bisonfi",
+      "marketId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP",
+      "status": "closed",
+      "lifecycleStatus": "resolving",
+      "tradable": false,
+      "result": null,
+      "marketResultPubkey": null,
+      "title": "Up",
+      "openTime": 1781133300,
+      "closeTime": 1781134200,
+      "isTeamMarket": true,
+      "marketOptions": [
+        {
+          "label": "Up",
+          "buyYes": true
+        }
+      ],
+      "outcomeSide": "up",
+      "sideLabel": "Up",
+      "rulesPrimary": "",
+      "rulesSecondary": "",
+      "resolveAt": null,
+      "imageUrl": null,
+      "outcomeMint": "6ffHXKCSV6vKCoPJcUCCg7tnGnWQad2PDANKKbChpPA1",
+      "marketPda": "DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+      "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "eventId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH"
+    }
+  },
+  {
+    "id": 2,
+    "kind": "jupiter",
+    "label": "Jupiter event BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+    "method": "GET",
+    "url": "https://api.jup.ag/prediction/v1/events/BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+    "auth": "none",
+    "fetchedAt": "2026-12-05T19:05:42.370Z",
+    "durationMs": 105,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "76d80d5a166e9e09b9d0658bf8aacff1827a54fcc326e4bd79306634a09c4f89",
+    "response": {
+      "eventId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+      "isActive": true,
+      "isLive": false,
+      "category": "crypto",
+      "subcategory": "btc",
+      "tags": [
+        "crypto",
+        "15m"
+      ],
+      "metadata": {
+        "title": "Bitcoin Up/Down (15m)",
+        "isLive": false,
+        "series": "btc",
+        "eventId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+        "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "subtitle": "",
+        "closeTime": "2026-06-10T23:30:00.000Z"
+      },
+      "volumeUsd": "0",
+      "volume24hr": "0",
+      "beginAt": "1781133300",
+      "closeCondition": "This market will close and expire after a winner is declared.",
+      "rulesPdf": "",
+      "markets": [
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-DOWN",
+          "status": "closed",
+          "lifecycleStatus": "resolving",
+          "tradable": false,
+          "result": null,
+          "marketResultPubkey": null,
+          "title": "Down",
+          "openTime": 1781133300,
+          "closeTime": 1781134200,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Down",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "down",
+          "sideLabel": "Down",
+          "rulesPrimary": "",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "BAyEWYVbPsi8n1prs9ZEjmUYpDhscHHUPkXrnczgPnuT",
+          "marketPda": "DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        },
+        {
+          "provider": "bisonfi",
+          "marketId": "BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP",
+          "status": "closed",
+          "lifecycleStatus": "resolving",
+          "tradable": false,
+          "result": null,
+          "marketResultPubkey": null,
+          "title": "Up",
+          "openTime": 1781133300,
+          "closeTime": 1781134200,
+          "isTeamMarket": true,
+          "marketOptions": [
+            {
+              "label": "Up",
+              "buyYes": true
+            }
+          ],
+          "outcomeSide": "up",
+          "sideLabel": "Up",
+          "rulesPrimary": "",
+          "rulesSecondary": "",
+          "resolveAt": null,
+          "imageUrl": null,
+          "outcomeMint": "6ffHXKCSV6vKCoPJcUCCg7tnGnWQad2PDANKKbChpPA1",
+          "marketPda": "DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+          "outcomeTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "oracle": null
+        }
+      ],
+      "sportsMarketGroups": []
+    }
+  },
+  {
+    "id": 3,
+    "kind": "solana-rpc",
+    "label": "getAccountInfo (market account)",
+    "method": "POST",
+    "url": "https://api.mainnet-beta.solana.com/",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "getAccountInfo",
+      "params": [
+        "DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH",
+        {
+          "encoding": "base64",
+          "commitment": "confirmed"
+        }
+      ]
+    },
+    "auth": "none",
+    "fetchedAt": "2026-12-05T19:05:42.475Z",
+    "durationMs": 117,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "d0f2b6d29de008c99bc85689bfbfbe2e01fedfe3e48ab7be135d6b811a232415",
+    "response": {
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "4.4.2",
+          "slot": 477888591
+        },
+        "value": null
+      },
+      "id": 1
+    }
+  },
+  {
+    "id": 4,
+    "kind": "solana-rpc",
+    "label": "getTokenSupply (outcome mint)",
+    "method": "POST",
+    "url": "https://api.mainnet-beta.solana.com/",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "getTokenSupply",
+      "params": [
+        "6ffHXKCSV6vKCoPJcUCCg7tnGnWQad2PDANKKbChpPA1",
+        {
+          "commitment": "confirmed"
+        }
+      ]
+    },
+    "auth": "none",
+    "fetchedAt": "2026-12-05T19:05:42.976Z",
+    "durationMs": 23,
+    "status": 200,
+    "ok": true,
+    "responseSha256": "a8570e8e26abf5f228c97b1cc735eb346847603fdaa7c53cd77742a7d44505ce",
+    "response": {
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "4.4.2",
+          "slot": 477888592
+        },
+        "value": {
+          "amount": "0",
+          "decimals": 6,
+          "uiAmount": 0,
+          "uiAmountString": "0"
+        }
+      },
+      "id": 1
+    }
+  }
+]
