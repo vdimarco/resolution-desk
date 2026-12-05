@@ -8,6 +8,25 @@ A read-only command-line tool for people who hold positions in prediction market
 
 It does not trade, sign, or connect a wallet. It needs no API keys.
 
+## Demo and findings
+
+- Demo video (78 s, captioned): [docs/demo.mp4](docs/demo.mp4)
+- Findings memo, every number cited: [MEMO.md](MEMO.md), also built as a static page in [docs/index.html](docs/index.html) by `bun run src/page.ts`
+- The cited reports and their call ledgers: [evidence/](evidence/)
+
+The short version, from runs on 3 to 5 Dec 2026:
+
+- Over a 25-hour watch of 1,694 Jupiter Forecast markets, close to settled took a median of 4.7 min and at most 21.8 min.
+- Six Forecast markets have said `resolving` for 178 days. For the one checked onchain, the market account no longer exists and the outcome token supply is 0.
+
+![scan output](docs/screenshots/scan.png)
+
+![card: the API says resolving, Solana says the market account is gone](docs/screenshots/card.png)
+
+![check: one venue only for an old window](docs/screenshots/check.png)
+
+![report page](docs/screenshots/report-page.png)
+
 ## Grounding
 
 Every request is recorded in a call ledger (`*.calls.json`): URL, UTC fetch time, HTTP status, sha256 of the raw body, and the parsed response. Every number in a report is printed through one function that throws if the number has no source, and each number carries a footnote naming the exact request and field it came from. Quoted rules text is cited the same way. This is the pattern from Treasury Watch.
@@ -93,7 +112,7 @@ Five ticks, three minutes apart, 15:04 to 15:18 UTC on 3 Dec (`test/fixtures/wat
 - The two endpoints disagree. Four markets (two events) were reported `settled` with a result by `GET /markets/{id}` three minutes after close, and three to six minutes later `/events` listed them again as `resolving` with no result. The same thing happened in an earlier run that day, whose files were not kept. The watch flags these as backward transitions. I do not know which endpoint is right at that moment, so a quick "settled" answer should be treated as provisional.
 - A market can drop out of `/events` while `GET /markets/{id}` still says `resolving`. That is why missing is not treated as settled.
 
-Five ticks are not enough to say what normal settlement lag is.
+Five ticks are not enough to say what normal settlement lag is. The 25-hour watch in [MEMO.md](MEMO.md) section 1 does that.
 
 ## What is verified and what is not
 
