@@ -15,7 +15,9 @@
   :root { --bg:#080705; --panel:#100E0B; --line:#2E2920; --line2:#4A4232; --text:#F1ECE0; --soft:#CFC8B8; --muted:#A39C8A; --gold:#E6C36A; --ember:#FF5A1F; --bone:#EDE6D6;
     --carve: Marcellus, Georgia, serif; --ui: Rajdhani, system-ui, sans-serif; --mono: "Share Tech Mono", ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  /* The hero's grid floor bleeds past the page edge. Phone browsers ignore overflow-x on body alone, so clip it at the root and at main. */
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  main { overflow-x: hidden; overflow-x: clip; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 500 19px/1.45 var(--ui); overflow-x: hidden; }
   a { color: var(--gold); text-underline-offset: 4px; } a:hover { color: #FFFFFF; }
   button { cursor: pointer; font: inherit; }
