@@ -304,7 +304,7 @@
     if (lvMeta.at) {
       var sum = 0, n = 0;
       flagged.rows.forEach(function (r) { if (r.flags.some(function (f) { return f.kind === 'consensus-primary'; })) { sum += vol(r); n++; } });
-      $('fN').textContent = money(sum);
+      setBig(sum);
     }
   }
   function hot() {
@@ -443,11 +443,22 @@
     $('cat').innerHTML = '<option value="">All categories</option>' + Object.keys(seen).sort().map(function (c) { return '<option' + (c === state.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
   }
 
+  // The headline figure counts up once to a target that live reads may move while it runs.
+  var big = { v: 0, done: false };
+  function setBig(v) { big.v = v; if (big.done) $('fN').textContent = money(v); }
   function countUp(el, target) {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = money(target); return; }
+    big.v = target;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { big.done = true; el.textContent = money(target); return; }
     var t0 = null, ms = 1400;
-    function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / ms); el.textContent = money(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); }
+    function step(t) {
+      if (big.done) return;
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / ms);
+      if (p >= 1) { big.done = true; el.textContent = money(big.v); return; }
+      el.textContent = money(Math.round(big.v * (1 - Math.pow(1 - p, 3)))); requestAnimationFrame(step);
+    }
     el.textContent = money(target); requestAnimationFrame(step);
+    setTimeout(function () { if (!big.done) { big.done = true; el.textContent = money(big.v); } }, ms + 1200); // a throttled tab still lands on the real figure
   }
   function ticker(d) {
     var top = d.rows.filter(function (r) { return r.tier === 'high'; }).sort(function (a, b) { return vol(b) - vol(a); }).slice(0, 14).map(function (r) { return esc(r.title.trim()) + ' // ' + money(vol(r)) + ' // JUDGEMENT'; }).join(' &nbsp; ◆ &nbsp; ') + ' &nbsp; ◆ &nbsp; ';
