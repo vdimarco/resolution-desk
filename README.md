@@ -25,8 +25,9 @@ Every number traces to a logged request, so an agent can check a fact before it 
 
 ## Demo and findings
 
-- Demo video (98 s, presented by Claudia, with captions): [docs/demo.mp4](docs/demo.mp4)
-- Vertical short, "Solana Cold Case #178" (53 s, 9:16, for social): [docs/cold-case-178.mp4](docs/cold-case-178.mp4)
+- Cassandra demo (59 s, narrated, with captions, recorded on the live site): [docs/cassandra-demo.mp4](docs/cassandra-demo.mp4)
+- Earlier videos, from before the site existed, about the command-line tool and the settlement findings: [docs/demo.mp4](docs/demo.mp4) (98 s, presented by Claudia)
+  and [docs/cold-case-178.mp4](docs/cold-case-178.mp4) (53 s vertical short).
 - The presenter is AI-generated. Character based on [Claudia](https://claudia.gallery) by anabology, an open character.
 - Findings memo, every number cited: [MEMO.md](MEMO.md), also built as a static page in [docs/memo.html](docs/memo.html) by `bun run src/page.ts`
 - The cited reports and their call ledgers: [evidence/](evidence/)
