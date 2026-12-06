@@ -124,6 +124,10 @@
   .badge.high { background: var(--ember); color: var(--bg); } .badge.medium { background: var(--gold); color: var(--bg); } .badge.low { background: #231F18; color: var(--bone); }
   .rb { flex: 999 1 320px; min-width: 0; } .rt { display: block; font: 25px/1.2 var(--carve); color: #FFFFFF; } .rw { display: block; font-size: 18px; color: var(--muted); margin-top: 4px; }
   .rv { flex: 0 0 auto; font: 32px var(--carve); color: var(--gold); }
+  .rv small { font: 12px var(--mono); color: var(--muted); margin-left: 6px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); margin-left: 8px; vertical-align: middle; animation: pulse 1.6s ease-in-out infinite; }
+  .badge.new { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  .count { color: var(--gold); }
   .more { margin: 16px 0 0; min-height: 44px; padding: 0 18px; font: 700 15px var(--ui); letter-spacing: .06em; text-transform: uppercase; border: 0; box-shadow: inset 0 0 0 1px var(--gold); background: transparent; color: var(--gold); }
 
   .method { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 76px; }
@@ -193,6 +197,8 @@
     <p id="fP"></p>
   </div>
 
+  <div id="hot" style="margin-top:60px"></div>
+
   <div class="bh" id="board">
     <h2>The board</h2>
     <select id="cat" aria-label="Category"><option value="">All categories</option></select>
@@ -238,10 +244,77 @@
   var tfmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
   function day(s) { var d = s ? new Date(s) : null; return d && !isNaN(d) ? 'closes ' + dfmt.format(d) : 'no close date'; }
   function data() { return full || flagged; }
-  function find(id) { var d = data(); for (var i = 0; i < d.rows.length; i++) if (d.rows[i].id === id) return d.rows[i]; return null; }
+  var extras = {}, pending = null; // events scored live that the snapshot does not have
+  function findSnap(id) { var d = data(); for (var i = 0; i < d.rows.length; i++) if (d.rows[i].id === id) return d.rows[i]; return null; }
+  function find(id) { return extras[id] || findSnap(id); }
+  function allRows() { var out = data().rows.slice(); Object.keys(extras).forEach(function (k) { if (!findSnap(k)) out.push(extras[k]); }); return out; }
   function loadFull() {
     if (!loadingFull) loadingFull = fetch('data/board.json').then(function (r) { return r.json(); }).then(function (d) { full = d; return d; });
     return loadingFull;
+  }
+
+  // Live volumes for every event, read from Jupiter's API by the visitor's browser: the sorted
+  // event list without markets is about 75 KB per 100 events. Verdicts come from the rules text,
+  // which the snapshot holds; an event the snapshot has never seen is read and scored on the spot.
+  var API = 'https://api.jup.ag/prediction/v1';
+  var lv = {}, lvMeta = { at: 0, done: false, failed: null, hot: [], running: false }, tried = {};
+  function vol(r) { var x = lv[r.id]; return x ? x.v : r.volume; }
+  function getPage(sort, start) {
+    return fetch(API + '/events?includeMarkets=false&start=' + start + '&end=' + (start + 100) + '&sortBy=' + sort + '&sortDirection=desc', { headers: { accept: 'application/json' } })
+      .then(function (r) { if (r.status === 429) { var e = new Error('rate limited'); e.retry = true; throw e; } if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        (j.data || []).forEach(function (e) { lv[e.eventId] = { v: Math.round(Number(e.volumeUsd || 0) / 1e6), v24: Math.round(Number(e.volume24hr || 0) / 1e6), t: (e.metadata && e.metadata.title) || e.eventId }; });
+        lvMeta.at = Date.now();
+        return j;
+      });
+  }
+  function liveBoard(maxPages) {
+    if (lvMeta.running) return;
+    lvMeta.running = true;
+    var page = 0, tries = 0;
+    function stop(err) { lvMeta.running = false; if (err && !lvMeta.at) lvMeta.failed = String(err.message || err); paintLive(); scoreNew(); }
+    function again(e) { if (e && e.retry && tries++ < 4) return setTimeout(next, 4000 * tries); stop(e); }
+    function next() {
+      if (page >= maxPages) return stop();
+      getPage('volume', page * 100).then(function (j) {
+        tries = 0; page++;
+        if (page === 1 || page === 3 || page % 10 === 0) paintLive();
+        if (!j.pagination || !j.pagination.hasNext || !(j.data || []).length) { lvMeta.done = true; return stop(); }
+        setTimeout(next, 450);
+      }).catch(again);
+    }
+    getPage('volume24hr', 0).then(function (j) { lvMeta.hot = (j.data || []).map(function (e) { return e.eventId; }); lvMeta.failed = null; next(); }).catch(again);
+  }
+  function scoreNew() {
+    if (!full || !lvMeta.at) return;
+    Object.keys(lv).filter(function (id) { return !find(id) && !tried[id]; }).sort(function (a, b) { return lv[b].v24 - lv[a].v24 || lv[b].v - lv[a].v; }).slice(0, 6)
+      .forEach(function (id, i) { tried[id] = 1; setTimeout(function () { readLive(id); }, 700 * i); });
+  }
+  function ago(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; }
+  function status() {
+    if (!flagged) return;
+    var snap = 'rules last read ' + ago(Date.parse(flagged.fetchedTo));
+    $('count').textContent = lvMeta.at
+      ? '● LIVE · volumes for ' + Object.keys(lv).length.toLocaleString('en-US') + ' events read from Jupiter ' + ago(lvMeta.at) + (lvMeta.running ? ', still reading' : '') + ' · ' + snap
+      : lvMeta.failed ? 'Live volumes are not available from here (' + lvMeta.failed + '). Showing the snapshot: ' + snap + '.' : 'Reading live volumes from Jupiter… · ' + snap;
+  }
+  function paintLive() {
+    if (!flagged) return;
+    groups(); hot(); ticker(flagged); status();
+    if (lvMeta.at) {
+      var sum = 0, n = 0;
+      flagged.rows.forEach(function (r) { if (r.flags.some(function (f) { return f.kind === 'consensus-primary'; })) { sum += vol(r); n++; } });
+      $('fN').textContent = money(sum);
+    }
+  }
+  function hot() {
+    var ids = lvMeta.hot.slice(0, 8);
+    if (!ids.length) { $('hot').innerHTML = ''; return; }
+    $('hot').innerHTML = '<div class="gh"><b style="color:var(--gold)">Moving now</b><span>most traded in the last 24 hours, live</span></div>' + ids.map(function (id) {
+      var r = find(id), x = lv[id], tier = r ? r.tier : '';
+      return '<button class="row" data-id="' + esc(id) + '"><span class="badge ' + (tier || 'new') + '">' + (tier ? LOOK[tier].b : 'NEW · TAP') + '</span><span class="rb"><span class="rt">' + esc(x.t) + '</span><span class="rw">' + (r ? 'Decided by: ' + esc(r.who) : 'Not in the last full read. Tap to read its rules now.') + '</span></span><span class="rv">' + money(x.v24) + '<small>24h</small></span></button>';
+    }).join('');
+    $('hot').querySelectorAll('.row').forEach(function (b) { b.onclick = function () { pick(b.dataset.id, true); }; });
   }
 
   function means(r) {
@@ -264,7 +337,12 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (text) { return sha(text).then(function (h) { var row = window.Cassandra.rowFromEvent(JSON.parse(text), -1); live[id] = { state: row ? 'live' : 'closed', row: row, at: at, sha: h, url: url, t: Date.now() }; }); })
       .catch(function (e) { live[id] = { state: 'failed', why: String(e && e.message || e), t: Date.now() }; })
-      .then(function () { if (state.pick === id) card(true); });
+      .then(function () {
+        var row = live[id] && live[id].row;
+        if (row && !findSnap(id)) { var isNew = !extras[id]; extras[id] = row; if (isNew) { groups(); hot(); } }
+        if (pending && pending.id === id) { var p = pending; pending = null; if (extras[id]) return pick(id, p.scroll); }
+        if (state.pick === id) card(true);
+      });
   }
   function cents(p) { var c = p * 100; return (c < 10 ? c.toFixed(1) : Math.round(c)) + '¢'; }
 
@@ -273,6 +351,7 @@
     if (!snap) return;
     var L = live[snap.id] || {}, isLive = !!L.row, r = L.row || snap;
     var c = isLive ? { fetchedAt: L.at, sha256: L.sha, url: L.url } : d.calls[snap.call];
+    if (!isLive && lv[snap.id]) { r = Object.assign({}, snap, { volume: lv[snap.id].v }); }
     var pill = L.state === 'reading' && !isLive ? '<span class="pill">READING LIVE…</span>' : isLive ? '<span class="pill on">● LIVE</span>' : '<span class="pill">SNAPSHOT</span>';
     var changed = isLive && r.tier !== snap.tier ? ' The verdict has changed since the snapshot, which said "' + LOOK[snap.tier].v + '".' : '';
     var gone = L.state === 'closed' ? ' Jupiter now lists no open market for this event, so this is the last snapshot.' : L.state === 'failed' ? ' A live read was not possible from here (' + esc(L.why) + '), so this is the last snapshot.' : '';
@@ -304,34 +383,52 @@
   function pick(id, scroll) {
     state.copied = false;
     var go = function () { if (!find(id)) return; state.pick = id; state.q = ''; $('ask').value = ''; hits(); card(); readLive(id); if (scroll) $('verdict').scrollIntoView(); };
-    if (find(id)) go(); else loadFull().then(go);
+    if (find(id)) go();
+    else loadFull().then(function () { if (find(id)) return go(); pending = { id: id, scroll: scroll }; delete live[id]; readLive(id); });
   }
 
   function hits() {
     var q = state.q.trim().toLowerCase(), box = $('hits');
     if (!q) { box.innerHTML = ''; return; }
-    var all = data().rows.filter(function (r) { return r.title.toLowerCase().indexOf(q) >= 0 || r.id.toLowerCase() === q; });
-    all.sort(function (a, b) { return b.volume - a.volume; });
+    var all = allRows().filter(function (r) { return r.title.toLowerCase().indexOf(q) >= 0 || r.id.toLowerCase() === q; });
+    all.sort(function (a, b) { return vol(b) - vol(a); });
+    // markets Jupiter's own search returns that the snapshot has never seen
+    var fresh = found.q === q ? found.items.filter(function (x) { return !find(x.id); }) : [];
     var note = full ? '' : '<div class="note">Searching flagged markets. Loading the rest…</div>';
-    if (!all.length) { box.innerHTML = '<div class="hits">' + (full ? '<div class="note">No open market on Jupiter matches that.</div>' : note) + '</div>'; return; }
+    if (!all.length && !fresh.length) { box.innerHTML = '<div class="hits">' + (full ? '<div class="note">' + (found.q === q ? 'No open market on Jupiter matches that.' : 'Asking Jupiter…') + '</div>' : note) + '</div>'; return; }
     box.innerHTML = '<div class="hits">' + all.slice(0, 8).map(function (r) {
-      return '<button class="hit" data-id="' + esc(r.id) + '"><span>' + esc(r.title) + '</span><b style="color:' + (r.tier === 'high' ? 'var(--ember)' : r.tier === 'low' ? 'var(--bone)' : 'var(--gold)') + '">' + LOOK[r.tier].b + ' · ' + money(r.volume) + '</b></button>';
+      return '<button class="hit" data-id="' + esc(r.id) + '"><span>' + esc(r.title) + '</span><b style="color:' + (r.tier === 'high' ? 'var(--ember)' : r.tier === 'low' ? 'var(--bone)' : 'var(--gold)') + '">' + LOOK[r.tier].b + ' · ' + money(vol(r)) + '</b></button>';
+    }).join('') + fresh.slice(0, 4).map(function (x) {
+      return '<button class="hit" data-id="' + esc(x.id) + '"><span>' + esc(x.t) + '</span><b style="color:var(--gold)">NEW · TAP TO READ · ' + money(x.v) + '</b></button>';
     }).join('') + (all.length > 8 ? '<div class="note">' + (all.length - 8).toLocaleString('en-US') + ' more. Keep typing to narrow it.</div>' : '') + note + '</div>';
     box.querySelectorAll('.hit').forEach(function (b) { b.onclick = function () { pick(b.dataset.id); }; });
+  }
+  var found = { q: '', items: [] }, searchTimer = null;
+  function liveSearch() {
+    clearTimeout(searchTimer);
+    var q = state.q.trim().toLowerCase();
+    if (q.length < 3) return;
+    searchTimer = setTimeout(function () {
+      fetch(API + '/events/search?query=' + encodeURIComponent(q), { headers: { accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { found = { q: q, items: (j.data || []).map(function (e) { return { id: e.eventId, t: (e.metadata && e.metadata.title) || e.eventId, v: Math.round(Number(e.volumeUsd || 0) / 1e6) }; }) }; if (state.q.trim().toLowerCase() === q) hits(); })
+        .catch(function () {});
+    }, 400);
   }
 
   function groups() {
     var d = data(), t = d.totals.byTier, html = '';
     ['high', 'medium', 'low'].forEach(function (tier) {
-      var rows = d.rows.filter(function (r) { return r.tier === tier && (!state.cat || r.category === state.cat); });
-      rows.sort(function (a, b) { return b.volume - a.volume; });
-      var vol = rows.reduce(function (s, r) { return s + r.volume; }, 0);
-      var total = state.cat ? rows.length.toLocaleString('en-US') + ' events · ' + money(vol) : t[tier].events.toLocaleString('en-US') + ' events · ' + money(t[tier].volume) + ' of volume';
+      var rows = allRows().filter(function (r) { return r.tier === tier && (!state.cat || r.category === state.cat); });
+      rows.sort(function (a, b) { return vol(b) - vol(a); });
+      var sum = rows.reduce(function (s, r) { return s + vol(r); }, 0);
+      var known = tier !== 'low' || full; // the flagged tiers are always loaded; the rest arrive with the full board
+      var total = state.cat || known ? rows.length.toLocaleString('en-US') + ' events · ' + money(sum) + ' of volume' + (lvMeta.at ? ', live' : '') : t[tier].events.toLocaleString('en-US') + ' events · ' + money(t[tier].volume) + ' of volume';
       html += '<div class="gh"><b style="color:' + (tier === 'high' ? 'var(--ember)' : tier === 'low' ? 'var(--bone)' : 'var(--gold)') + '">' + LOOK[tier].v + '</b><span>' + total + '</span></div>';
       if (tier === 'low' && !full) { html += '<button class="more" data-load="1">Load the ' + t.low.events.toLocaleString('en-US') + ' markets that name a source</button>'; return; }
       if (!rows.length) { html += '<p class="note" style="padding-left:0">None in this category.</p>'; return; }
       html += rows.slice(0, state.shown[tier]).map(function (r) {
-        return '<button class="row" data-id="' + esc(r.id) + '"><span class="badge ' + tier + '">' + LOOK[tier].b + '</span><span class="rb"><span class="rt">' + esc(r.title) + '</span><span class="rw">Decided by: ' + esc(r.who) + '</span></span><span class="rv">' + money(r.volume) + '</span></button>';
+        return '<button class="row" data-id="' + esc(r.id) + '"><span class="badge ' + tier + '">' + LOOK[tier].b + '</span><span class="rb"><span class="rt">' + esc(r.title) + '</span><span class="rw">Decided by: ' + esc(r.who) + '</span></span><span class="rv">' + money(vol(r)) + (lv[r.id] ? '<i class="dot" title="live"></i>' : '') + '</span></button>';
       }).join('');
       if (rows.length > state.shown[tier]) html += '<button class="more" data-more="' + tier + '">Show ' + Math.min(24, rows.length - state.shown[tier]) + ' more of ' + rows.length.toLocaleString('en-US') + '</button>';
     });
@@ -353,17 +450,15 @@
     el.textContent = money(target); requestAnimationFrame(step);
   }
   function ticker(d) {
-    var top = d.rows.filter(function (r) { return r.tier === 'high'; }).slice(0, 14).map(function (r) { return esc(r.title.trim()) + ' // ' + money(r.volume) + ' // JUDGEMENT'; }).join(' &nbsp; ◆ &nbsp; ') + ' &nbsp; ◆ &nbsp; ';
-    $('ticker').innerHTML = top + top;
+    var top = d.rows.filter(function (r) { return r.tier === 'high'; }).sort(function (a, b) { return vol(b) - vol(a); }).slice(0, 14).map(function (r) { return esc(r.title.trim()) + ' // ' + money(vol(r)) + ' // JUDGEMENT'; }).join(' &nbsp; ◆ &nbsp; ') + ' &nbsp; ◆ &nbsp; ';
+    if ($('ticker').dataset.t !== top) { $('ticker').dataset.t = top; $('ticker').innerHTML = top + top; }
   }
 
   function head() {
     var d = flagged, t = d.totals, cp = t.byKind['consensus-primary'] || { events: 0, volume: 0 };
     countUp($('fN'), cp.volume); ticker(d);
     $('fP').innerHTML = 'sits in ' + cp.events + ' events that name no source at all. They resolve on <em>"a consensus of credible reporting"</em>. She read ' + t.markets.toLocaleString('en-US') + ' open markets in ' + t.events.toLocaleString('en-US') + ' events to find them.';
-    var mins = Math.max(0, Math.round((Date.now() - Date.parse(d.fetchedTo)) / 60000));
-    var age = mins < 60 ? mins + ' min ago' : mins < 2880 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
-    $('count').textContent = 'Tap a market for a live read · full board last read ' + age + ' (' + tfmt.format(new Date(d.fetchedTo)) + ' UTC, ' + d.calls.length + ' requests)';
+    status();
     var order = Object.keys(d.weights).sort(function (a, b) { return d.weights[b] - d.weights[a]; });
     $('omens').innerHTML = order.map(function (k) {
       var x = t.byKind[k] || { events: 0, volume: 0 };
@@ -373,7 +468,7 @@
     document.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { pick(b.dataset.id); }; });
   }
 
-  $('ask').addEventListener('input', function (e) { state.q = e.target.value; hits(); });
+  $('ask').addEventListener('input', function (e) { state.q = e.target.value; hits(); liveSearch(); });
   $('cat').addEventListener('change', function (e) { state.cat = e.target.value; state.shown = { high: PAGE, medium: PAGE, low: PAGE }; groups(); });
 
   fetch('data/flagged.json').then(function (r) { return r.json(); }).then(function (d) {
@@ -382,7 +477,11 @@
     pick(want && find(want) ? want : (find('POLY-90178') ? 'POLY-90178' : d.rows[0].id));
     if (want && !find(want)) pick(want);
     // the rest of the markets, so search covers everything
-    loadFull().then(function () { cats(); groups(); hits(); }).catch(function () {});
+    loadFull().then(function () { cats(); groups(); hits(); scoreNew(); }).catch(function () {});
+    // live volumes for every event now, then the top 1,000 again every two minutes
+    liveBoard(200);
+    setInterval(function () { if (document.visibilityState === 'visible') liveBoard(10); }, 120000);
+    setInterval(status, 5000);
     // keep the open verdict fresh while the page is in view
     setInterval(function () { if (state.pick && document.visibilityState === 'visible') readLive(state.pick); }, 60000);
   }).catch(function () { $('card').innerHTML = '<div class="in"><p class="means">The market data did not load. Reload the page to try again.</p></div>'; });
