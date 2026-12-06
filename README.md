@@ -1,11 +1,14 @@
-# Resolution Desk
+# Cassandra
 
-**Who decides your market?** A dispute-risk board for every open prediction market on Jupiter, for people and for trading bots. It reads each market's rules and flags the ones where the outcome rests on someone's judgement and not on a named source. Each flag quotes the exact sentence.
+*She read the rules. Nobody listened.* (The repository and the command-line tool underneath are still named Resolution Desk.)
+
+**Who decides your market?** Name a prediction market on Jupiter and Cassandra tells you who decides it, before you buy. She reads the rules of every open market, gives one of three verdicts ("Judgement decides", "Read the fine print", "A source is named"), answers "who decides" in one line, and quotes the exact sentence. For people and for trading bots.
 
 On the read of 6 Dec 2026 (88 requests, 01:36 to 01:40 UTC): 8,551 events with an open market, 118,864 open markets. 195 events, with $544M of reported volume, name no resolution source at all and resolve on "a consensus of credible reporting". One of them is "Will Jesus Christ return before 2027?", with $70M of volume.
 
-- The board: [docs/index.html](docs/index.html), a static page. Search, filter by tier and category, sort by volume or closing date, and open any row for the quoted sentence and the request it came from.
-- The feed: [docs/data/flagged.json](docs/data/flagged.json) (high and medium events) and `docs/data/board.json` (everything). Each row cites its request: URL, UTC fetch time, HTTP status, sha256 of the body.
+- The site: [docs/index.html](docs/index.html), a static page. Search any of the 8,551 events, get the verdict card with a receipt (event, fetch time, sha256, request URL), open the market on Jupiter, or copy the warning. The board below it groups every event by verdict. `?m=<eventId>` links straight to one market.
+- The feed: [docs/data/flagged.json](docs/data/flagged.json) (high and medium events) and `docs/data/board.json` (everything). Each row carries the verdict tier, the `who` line, the quoted sentence, and its request: URL, UTC fetch time, HTTP status, sha256 of the body.
+- The design was explored as three directions on a Claude Design canvas; the marble one was built.
 - Rebuild it: `bun run src/fetchall.ts runs/board` reads every event (about 4 minutes at Jupiter's keyless rate limit), then `bun run src/board.ts` scores it and writes the feed. The scorer is [src/risk.ts](src/risk.ts).
 
 The flags are pattern matching with fixed weights, shown on the page. They have not been tested against a history of disputed markets, so a flag is a reason to read the rules, not a forecast. Volume is what Jupiter's API reports for the event on its source venue (Polymarket or Kalshi), not money traded through Jupiter.

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { buildBoard } from "../src/board";
 import type { CallRecord } from "../src/ledger";
-import { scoreRules, tierOf } from "../src/risk";
+import { scoreRules, tierOf, whoDecides } from "../src/risk";
 import { loadJson, RESEARCH } from "./helpers";
 import { join } from "node:path";
 
@@ -79,4 +79,14 @@ test("buildBoard keeps open markets only, converts volume, de-duplicates and cit
     const a = board.rows[i - 1]!, b = board.rows[i]!;
     expect(a.score > b.score || (a.score === b.score && a.volume >= b.volume)).toBe(true);
   }
+});
+
+test("whoDecides answers in one line and names a host only when the rules link one", () => {
+  const who = (p: string, pdf?: string) => whoDecides(scoreRules(p, "", pdf));
+  expect(who("The resolution source for this market will be a consensus of credible reporting.")).toBe("A consensus of credible reporting. No source is named.");
+  expect(who("Resolves Yes if it happens by December 31.")).toBe("Nobody. The rules name no source.");
+  expect(who("")).toBe("Unknown. The API returned no rules for this market.");
+  expect(who("Resolves per https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.")).toBe("The source linked in the rules: federalreserve.gov.");
+  expect(who("The primary resolution source for this market will be information from the government of France, however a consensus of credible reporting will also be used.")).toBe("A named source first. A consensus of reporting is the backup.");
+  expect(who("Clarification (9/25/25): surrender counts.", "https://assets.kalshi.com/contract_terms/ARREST.pdf")).toBe("The written rules (assets.kalshi.com), plus 1 dated clarification added later.");
 });

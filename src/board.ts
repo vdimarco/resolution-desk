@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { JupEvent, Market } from "./jupiter.ts";
 import type { CallRecord } from "./ledger.ts";
-import { KIND_LABEL, KIND_WHY, scoreRules, WEIGHTS, type Flag, type Tier } from "./risk.ts";
+import { KIND_LABEL, KIND_WHY, scoreRules, WEIGHTS, whoDecides, type Flag, type Tier } from "./risk.ts";
 
 /** The API reports volume in millionths of a US dollar: buyYesPriceUsd 953000 is $0.953. */
 export const USD_SCALE = 1_000_000;
@@ -28,6 +28,8 @@ export interface BoardRow {
   score: number;
   tier: Tier;
   flags: Flag[];
+  /** One plain line: who or what decides this market. */
+  who: string;
   /** The open market the flags are quoted from (highest score; first on a tie). */
   market: string;
   marketTitle: string;
@@ -98,6 +100,7 @@ export function buildBoard(calls: CallRecord[], generatedAt: string): Board {
         score: best!.risk.score,
         tier: best!.risk.tier,
         flags: best!.risk.flags,
+        who: whoDecides(best!.risk),
         market: best!.m.marketId,
         marketTitle: best!.m.title ?? "",
         sources: best!.risk.sources.slice(0, 4),

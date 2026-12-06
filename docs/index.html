@@ -3,163 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resolution Desk: who decides your market?</title>
-<meta name="description" content="Every open prediction market on Jupiter, ranked by how much room its rules leave for a dispute. Each flag quotes the exact sentence. Free JSON feed for bots.">
+<title>Cassandra: who decides your market?</title>
+<meta name="description" content="Name a prediction market on Jupiter and Cassandra tells you who decides it, before you buy. She reads the rules of every open market and quotes the exact sentence. Free JSON feed for bots.">
+<meta property="og:title" content="Cassandra: who decides your market?">
+<meta property="og:description" content="She read the rules of every open prediction market on Jupiter. $544M sits in markets that name no source at all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
 <style>
   @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
   @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "Duo"; src: url("fonts/iAWriterDuoS-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Duo"; src: url("fonts/iAWriterDuoS-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-  :root {
-    --ground:#F7F5F0; --panel:#FFFDF8; --ink:#1D2433; --muted:#5B6474; --rule:#D9D4C7; --mark:#3B4CCA; --mark-soft:#E1E4F8;
-    --high:#A8321F; --high-soft:#F6DDD6; --med:#8A5A00; --med-soft:#F5E6C4; --low:#4C6B57; --low-soft:#DDE9E0;
-    --mono: "Duo", ui-monospace, "SF Mono", Menlo, monospace; --serif: "Body", "Noto Serif", Georgia, serif;
-  }
-  @media (prefers-color-scheme: dark) { :root {
-    --ground:#12161F; --panel:#191E2A; --ink:#E9E6DD; --muted:#9AA3B2; --rule:#2C3443; --mark:#9AA6FF; --mark-soft:#252C4D;
-    --high:#FF9C87; --high-soft:#45201A; --med:#F0C262; --med-soft:#3C2E0E; --low:#93C4A3; --low-soft:#1B3024;
-  } }
+  :root { --stone:#F4F2EC; --white:#FFFFFF; --ink:#1A1C22; --muted:#4A4F5C; --rule:#B9B5A8; --blue:#1F3A8A; --green:#2F5D46;
+    --carve: Marcellus, "Body", Georgia, serif; --serif: "Body", "Noto Serif", Georgia, serif; --mono: "Duo", ui-monospace, "SF Mono", Menlo, monospace; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin:0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--serif); }
-  main { max-width: 62rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-  a { color: var(--mark); text-underline-offset: 2px; }
-  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
-  code { font: .82em/1.3 var(--mono); background: var(--mark-soft); padding: .1em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+  body { margin: 0; background: var(--stone); color: var(--ink); font: 18px/1.5 var(--serif); }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 32px 80px; }
+  a { color: var(--blue); text-underline-offset: 3px; } a:hover { color: #0F1F52; }
+  button { cursor: pointer; font: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .mono { font-family: var(--mono); }
+  .dentil { height: 9px; background: repeating-linear-gradient(90deg, var(--ink) 0 11px, transparent 11px 22px); }
 
-  .top { display:flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; font: 700 .9rem/1.3 var(--mono); }
-  .top .name { color: var(--mark); }
-  .top nav { display:flex; gap: 1.1rem; flex-wrap: wrap; font-weight: 400; }
-  h1 { font: 700 clamp(2rem, 5.4vw, 3.3rem)/1.08 var(--serif); letter-spacing: -.015em; margin: 2.2rem 0 1rem; max-width: 20ch; text-wrap: balance; }
-  .lede { font-size: 1.12rem; max-width: 46rem; margin: 0 0 1.8rem; }
-  .lede b { font-weight: 700; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--ink); }
+  .name { font: 22px var(--carve); letter-spacing: .32em; }
+  .top nav { display: flex; gap: 26px; flex-wrap: wrap; font: 13px var(--mono); }
 
-  .stats { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--rule); background: var(--panel); margin-bottom: .7rem; }
-  .stat { padding: 1.1rem 1.2rem; border-right: 1px solid var(--rule); }
-  .stat:last-child { border-right: 0; }
-  .stat .n { font: 700 clamp(1.5rem, 3.6vw, 2.2rem)/1.1 var(--mono); font-variant-numeric: tabular-nums; }
-  .stat .l { font: .82rem/1.4 var(--mono); color: var(--muted); margin-top: .35rem; }
-  .stat.hi .n { color: var(--high); }
-  .asof { font: .8rem/1.5 var(--mono); color: var(--muted); margin: 0 0 2.4rem; }
+  .hero { text-align: center; padding-top: 36px; }
+  .kicker { font: 13px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+  h1 { font: 400 clamp(42px, 6.2vw, 82px)/1.04 var(--carve); letter-spacing: .04em; text-transform: uppercase; margin: 14px 0 0; }
+  .hero p { font-size: clamp(18px, 2.1vw, 22px); max-width: 31em; margin: 18px auto 0; }
 
-  .controls { display:flex; flex-wrap: wrap; gap: .6rem .7rem; align-items: center; margin-bottom: .9rem; }
-  .controls input[type=search] { flex: 1 1 15rem; min-width: 0; font: 1rem/1.2 var(--serif); padding: .6rem .8rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--panel); color: var(--ink); }
-  .chips { display:flex; gap: .35rem; flex-wrap: wrap; }
-  .chip { font: 700 .8rem/1 var(--mono); padding: .6rem .75rem; border: 1.5px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }
-  .chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
-  select { font: .85rem/1.2 var(--mono); padding: .55rem .5rem; border: 1.5px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--ink); max-width: 100%; }
-  .count { font: .8rem/1.4 var(--mono); color: var(--muted); margin: 0 0 .6rem; min-height: 1.2em; }
+  .ask { max-width: 760px; margin: 26px auto 0; }
+  .ask label { display: block; font: 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+  .ask input { width: 100%; min-height: 60px; font: 21px var(--serif); padding: 12px 20px; background: var(--white); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; }
+  .hits { border: 2px solid var(--ink); border-top: 0; background: var(--white); }
+  .hit { display: flex; justify-content: space-between; gap: 14px; align-items: center; width: 100%; min-height: 48px; padding: 8px 20px; background: var(--white); border: 0; border-top: 1px solid var(--rule); text-align: left; font: 18px var(--serif); color: var(--ink); }
+  .hit:first-child { border-top: 0; } .hit:hover { background: #E9E6DC; }
+  .hit b { font: 700 12px var(--mono); letter-spacing: .08em; white-space: nowrap; }
+  .note { padding: 14px 20px; font-size: 17px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .chips span { font: 13px var(--mono); color: var(--muted); }
+  .chip { min-height: 44px; padding: 0 14px; font: 700 13px var(--mono); border: 1px solid var(--ink); background: var(--white); color: var(--ink); }
+  .chip[aria-pressed=true] { background: var(--ink); color: var(--stone); }
 
-  .list { border-top: 2px solid var(--ink); }
-  details { border-bottom: 1px solid var(--rule); }
-  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 4.6rem minmax(0,1fr) auto; gap: .2rem 1rem; padding: .85rem .2rem; align-items: start; }
-  summary::-webkit-details-marker { display:none; }
-  summary:hover .t { text-decoration: underline; text-underline-offset: 3px; }
-  .badge { font: 700 .72rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: .4rem .45rem; border-radius: 3px; text-align: center; margin-top: .15rem; }
-  .badge.high { background: var(--high-soft); color: var(--high); } .badge.medium { background: var(--med-soft); color: var(--med); } .badge.low { background: var(--low-soft); color: var(--low); }
-  .t { font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
-  .meta { font: .78rem/1.5 var(--mono); color: var(--muted); margin-top: .2rem; }
-  .why { font: .8rem/1.5 var(--mono); margin-top: .25rem; }
-  .why span { white-space: nowrap; }
-  .why span + span::before { content: " · "; color: var(--muted); }
-  .vol { font: 700 1rem/1.35 var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-  .vol small { display:block; font: .72rem/1.4 var(--mono); color: var(--muted); font-weight: 400; }
-  .body { padding: .2rem .2rem 1.3rem 5.6rem; }
-  .flag { border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .9rem; margin: 0 0 1rem; }
-  .flag.w4, .flag.w5 { border-color: var(--high); } .flag.w3, .flag.w2 { border-color: var(--med); }
-  .flag h3 { font: 700 .85rem/1.4 var(--mono); margin: 0 0 .25rem; }
-  .flag h3 i { font-style: normal; font-weight: 400; color: var(--muted); }
-  .flag blockquote { margin: .3rem 0; font-style: italic; }
-  .flag p { margin: 0; font-size: .92rem; color: var(--muted); }
-  .facts { font: .78rem/1.7 var(--mono); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
-  .facts a { overflow-wrap: anywhere; }
-  .more { display:block; margin: 1.4rem auto 0; font: 700 .85rem/1 var(--mono); padding: .8rem 1.2rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }
-  .empty { padding: 2rem .2rem; color: var(--muted); }
+  .stele { max-width: 860px; margin: 30px auto 0; }
+  .stele svg { display: block; width: 100%; height: 52px; }
+  .card { margin-top: 3px; border: 2px solid var(--ink); background: var(--white); }
+  .band { padding: 16px 28px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .band .v { font: 30px var(--carve); letter-spacing: .14em; text-transform: uppercase; }
+  .band .s { font: 13px var(--mono); letter-spacing: .1em; }
+  .t-high .band { background: var(--blue); color: var(--stone); } .t-medium .band { background: var(--ink); color: var(--stone); } .t-low .band { background: var(--white); color: var(--green); }
+  .in { padding: clamp(20px, 3vw, 30px) clamp(18px, 3vw, 28px) 28px; }
+  .head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .head > div:first-child { flex: 999 1 400px; min-width: 0; }
+  .title { font: clamp(26px, 3.4vw, 36px)/1.15 var(--carve); }
+  .meta { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
+  .vol { text-align: right; } .vol b { display: block; font: 400 46px/1 var(--carve); } .vol small { font: 12px var(--mono); color: var(--muted); }
+  .who { margin-top: 26px; padding: 18px 22px; background: var(--stone); border: 1px solid var(--ink); }
+  .who small { font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+  .who div { font: clamp(21px, 2.8vw, 28px)/1.25 var(--carve); margin-top: 6px; }
+  .quote { margin-top: 22px; padding: 4px 0 4px 22px; border-left: 4px solid var(--blue); }
+  .quote small { font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .quote div { font-style: italic; font-size: clamp(18px, 2.3vw, 22px); line-height: 1.45; margin-top: 6px; }
+  .means { font-size: 19px; margin: 20px 0 0; }
+  .src { font: 13px var(--mono); color: var(--muted); margin-top: 12px; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; align-items: center; }
+  .btn { display: inline-block; min-height: 48px; line-height: 46px; padding: 0 22px; font: 700 14px/46px var(--mono); border: 1px solid var(--ink); background: var(--white); color: var(--ink); text-decoration: none; }
+  .btn.pri { background: var(--ink); color: var(--stone); } .btn.pri:hover { color: var(--stone); background: #000; }
+  .link { min-height: 48px; padding: 0 6px; font: 700 13px var(--mono); background: transparent; color: var(--blue); border: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .receipt { padding: 12px clamp(18px, 3vw, 28px); border-top: 1px dashed var(--ink); background: var(--stone); font: 12.5px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 
-  h2 { font: 700 1.5rem/1.3 var(--serif); margin: 4rem 0 .9rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-  section p, section ul { max-width: 46rem; margin: 0 0 1rem; }
-  .tbl { overflow-x: auto; margin: 1rem 0 1.2rem; }
-  table { border-collapse: collapse; width: 100%; font: .82rem/1.5 var(--mono); }
-  th { text-align: left; border-bottom: 2px solid var(--ink); padding: .5rem .9rem .5rem 0; white-space: nowrap; }
-  td { border-bottom: 1px solid var(--rule); padding: .55rem .9rem .55rem 0; vertical-align: top; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  pre { background: var(--panel); border: 1px solid var(--rule); padding: .9rem 1rem; overflow-x: auto; font: .8rem/1.55 var(--mono); margin: 0 0 1rem; }
-  footer { margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; max-width: 46rem; }
+  .steps { display: flex; flex-wrap: wrap; gap: 1px; background: var(--ink); border: 1px solid var(--ink); margin-top: 72px; }
+  .steps > div { flex: 1 1 240px; background: var(--stone); padding: 26px 24px; }
+  .steps > div:last-child { background: var(--blue); color: var(--stone); }
+  .steps i { font: normal 40px/1 var(--carve); color: var(--blue); } .steps > div:last-child i { color: var(--stone); }
+  .steps b { display: block; font: 400 24px var(--carve); margin-top: 10px; } .steps span { display: block; color: var(--muted); margin-top: 6px; } .steps > div:last-child span { color: var(--stone); }
 
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    .stats { grid-template-columns: minmax(0,1fr); } .stat { border-right: 0; border-bottom: 1px solid var(--rule); } .stat:last-child { border-bottom: 0; }
-    summary { grid-template-columns: 3.9rem minmax(0,1fr); }
-    .vol { grid-column: 2; text-align: left; } .vol small { display:inline; margin-left: .5rem; }
-    .body { padding-left: .2rem; }
-    .why span { white-space: normal; }
-  }
+  .find { text-align: center; margin-top: 72px; }
+  .find .n { font: clamp(56px, 9vw, 120px)/1 var(--carve); color: var(--blue); }
+  .find p { font-size: clamp(19px, 2.2vw, 23px); max-width: 30em; margin: 18px auto 0; }
+
+  .bh { margin-top: 72px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+  h2 { font: 400 40px var(--carve); letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+  select { min-height: 44px; font: 13px var(--mono); padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); max-width: 100%; }
+  .count { font: 13px var(--mono); color: var(--muted); margin-top: 10px; min-height: 1.3em; }
+  .gh { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 20px; margin-top: 34px; padding-bottom: 10px; border-bottom: 3px solid var(--ink); }
+  .gh b { font: 400 27px var(--carve); letter-spacing: .1em; text-transform: uppercase; } .gh span { font: 13px var(--mono); color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; width: 100%; padding: 18px 0; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; }
+  .row:hover .rt { text-decoration: underline; text-underline-offset: 4px; }
+  .badge { flex: 0 0 138px; font: 700 12px var(--mono); letter-spacing: .08em; text-align: center; padding: 9px 6px; border: 1px solid var(--ink); }
+  .badge.high { background: var(--blue); color: var(--stone); } .badge.medium { background: var(--ink); color: var(--stone); } .badge.low { background: var(--white); color: var(--green); }
+  .rb { flex: 999 1 320px; min-width: 0; } .rt { display: block; font: 24px/1.2 var(--carve); } .rw { display: block; font-size: 16px; color: var(--muted); margin-top: 4px; }
+  .rv { flex: 0 0 auto; font: 30px var(--carve); }
+  .more { margin: 16px 0 0; min-height: 44px; padding: 0 18px; font: 700 13px var(--mono); border: 1px solid var(--ink); background: var(--white); color: var(--ink); }
+
+  .method { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 72px; }
+  .method > div:first-child { flex: 1 1 300px; } .method > div:last-child { flex: 999 1 500px; min-width: 0; }
+  .method h2 { font-size: 34px; letter-spacing: .06em; line-height: 1.1; } .method p { color: var(--muted); margin: 14px 0 0; }
+  .om { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  .om b { font: 700 15px var(--mono); color: var(--blue); margin-right: 12px; } .om span:last-child { font: 14px var(--mono); white-space: nowrap; color: var(--muted); }
+  .om small { display: block; font-size: 15px; color: var(--muted); margin: 2px 0 0 26px; }
+  .feed { margin-top: 64px; border: 1px solid var(--ink); padding: 30px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: var(--white); }
+  .feed > div:first-child { flex: 1 1 360px; } .feed b { font: 400 28px var(--carve); letter-spacing: .04em; } .feed p { color: var(--muted); margin: 6px 0 0; }
+  .feed pre { margin: 0; font: 14px/1.7 var(--mono); background: var(--ink); color: var(--stone); padding: 14px 18px; overflow-x: auto; }
+  .feed pre a { color: var(--stone); }
+  footer { margin-top: 40px; font-size: 15px; color: var(--muted); max-width: 46em; }
+  @media (max-width: 560px) { main { padding: 24px 18px 60px; } .badge { flex-basis: 124px; } h2 { font-size: 32px; } }
 </style>
 </head>
 <body>
-<main>
+<main id="top">
   <div class="top">
-    <span class="name">Resolution Desk</span>
-    <nav><a href="#method">How it scores</a><a href="#feed">Feed for bots</a><a href="memo.html">Settlement findings</a><a href="https://github.com/vdimarco/resolution-desk">GitHub</a></nav>
+    <div class="name">CASSANDRA</div>
+    <nav><a href="#board">The board</a><a href="#method">Method</a><a href="#feed">Feed for bots</a><a href="memo.html">Settlement findings</a><a href="https://github.com/vdimarco/resolution-desk">GitHub</a></nav>
+  </div>
+  <div class="dentil" style="margin-top:6px"></div>
+
+  <div class="hero">
+    <div class="kicker">She read the rules. Nobody listened.</div>
+    <h1>Who decides<br>your market?</h1>
+    <p>Every prediction market ends with someone deciding who won. Name a market on Jupiter and Cassandra tells you who that is, before you buy.</p>
   </div>
 
-  <h1>Who decides your market?</h1>
-  <p class="lede">Before you buy a prediction market on Jupiter, read how it ends. This board reads the rules of every open market and flags the ones where the outcome rests on someone's judgement and not on a named source. <b id="ledeFig"></b></p>
-
-  <div class="stats" id="stats" aria-live="polite">
-    <div class="stat hi"><div class="n" id="sHigh">…</div><div class="l" id="sHighL">volume in high-flag events</div></div>
-    <div class="stat"><div class="n" id="sEvents">…</div><div class="l">events with an open market</div></div>
-    <div class="stat"><div class="n" id="sVol">…</div><div class="l">total volume the API reports for them</div></div>
+  <div class="ask">
+    <label for="ask">Step I · Name your market</label>
+    <input id="ask" type="search" autocomplete="off" placeholder="Try: Fed, Iran, Bitcoin, arrested">
+    <div id="hits" aria-live="polite"></div>
+    <div class="chips" id="chips"><span>or pick one:</span></div>
   </div>
-  <p class="asof" id="asof">Loading the latest read…</p>
 
-  <div class="controls">
-    <input type="search" id="q" placeholder="Search a market, e.g. Fed, Iran, Bitcoin" aria-label="Search markets">
-    <div class="chips" role="group" aria-label="Risk tier">
-      <button class="chip" data-tier="high" aria-pressed="true">High</button>
-      <button class="chip" data-tier="flagged" aria-pressed="false">High + medium</button>
-      <button class="chip" data-tier="all" aria-pressed="false">All</button>
-    </div>
+  <div class="stele" id="verdict">
+    <svg viewBox="0 0 860 60" preserveAspectRatio="none" aria-hidden="true"><path d="M2 58 L430 4 L858 58 Z" fill="#FFFFFF" stroke="#1A1C22" stroke-width="2.5" vector-effect="non-scaling-stroke"></path><path d="M70 53 L430 15 L790 53 Z" fill="none" stroke="#1A1C22" stroke-width="1" vector-effect="non-scaling-stroke"></path></svg>
+    <div class="dentil" style="margin-top:3px"></div>
+    <div class="card" id="card" aria-live="polite"><div class="in"><p class="means">Reading the latest markets…</p></div></div>
+  </div>
+
+  <div class="steps">
+    <div><i>I</i><b>You buy</b><span>A share that pays out if you are right.</span></div>
+    <div><i>II</i><b>The event happens</b><span>Or it doesn't. Often it is not that clear.</span></div>
+    <div><i>III</i><b>Someone decides who won</b><span>Cassandra reads this part first.</span></div>
+  </div>
+
+  <div class="find">
+    <div class="n" id="fN">…</div>
+    <p id="fP"></p>
+  </div>
+
+  <div class="bh" id="board">
+    <h2>The board</h2>
     <select id="cat" aria-label="Category"><option value="">All categories</option></select>
-    <select id="sort" aria-label="Sort">
-      <option value="risk">Sort: flags, then volume</option>
-      <option value="volume">Sort: volume</option>
-      <option value="hot">Sort: 24h volume</option>
-      <option value="close">Sort: closing soonest</option>
-    </select>
   </div>
-  <p class="count" id="count"></p>
-  <div class="list" id="list"><p class="empty">Loading markets…</p></div>
-  <button class="more" id="more" hidden>Show more</button>
+  <div class="count" id="count"></div>
+  <div id="groups"></div>
 
-  <section id="method">
-    <h2>How it scores</h2>
-    <p>Each flag is a pattern in the rules text: who or what decides the market when the facts are unclear. A flag has a fixed weight, an event's score is the sum for its highest-scoring open market, and the quoted sentence is always shown so you can disagree with it.</p>
-    <div class="tbl"><table><thead><tr><th>Flag</th><th class="num">Weight</th><th>What it means</th><th class="num">Events</th><th class="num">Volume</th></tr></thead><tbody id="kinds"></tbody></table></div>
-    <p>High is a score of 4 or more. Medium is 2 or 3. Low is under 2.</p>
-    <p><b>What this is not.</b> It is pattern matching, and it has not been tested against a history of disputed markets, so a flag is a reason to read the rules and not a forecast. Most markets with a "consensus of credible reporting" clause resolve without trouble. Volume is the figure Jupiter's API reports for the whole event on its source venue (Polymarket or Kalshi), not money traded through Jupiter.</p>
-    <p>Why plain keywords were rejected: in these rules, "reasonable" is sports boilerplate about player names, "not according to other sources" narrows the source, and "may resolve as soon as" is about timing.</p>
-  </section>
+  <div class="method" id="method">
+    <div>
+      <h2>How she reads</h2>
+      <p>Seven patterns in the rules text, each with a fixed weight. The score is the sum for an event's highest-scoring open market: 4 or more is "Judgement decides", 2 or 3 is "Read the fine print".</p>
+      <p>She quotes the sentence every time so you can disagree. It is pattern matching and has not been tested against past disputes: a flag is a reason to read the rules, not a forecast. Volume is what Jupiter's API reports for the event on Polymarket or Kalshi, not money traded through Jupiter.</p>
+    </div>
+    <div id="omens"></div>
+  </div>
 
-  <section id="feed">
-    <h2>Feed for bots</h2>
-    <p>The same data as JSON, for a trading bot or agent to read before it places an order. Every row carries the request it came from: URL, UTC fetch time, HTTP status and the sha256 of the response body.</p>
-    <pre>GET data/flagged.json   high and medium events only
-GET data/board.json     every event with an open market</pre>
-    <pre id="sample">…</pre>
-    <p>To check one market yourself, the command-line tool prints its full rules card, with the onchain account read from Solana for Jupiter Forecast markets:</p>
-    <pre>bun run src/cli.ts card &lt;marketId&gt;</pre>
-  </section>
+  <div class="feed" id="feed">
+    <div><b>Your bot should listen, even if you won't</b><p>A free JSON feed. Every row carries the verdict, the quoted sentence, and the request it came from: URL, fetch time and sha256.</p></div>
+    <pre>GET <a href="data/flagged.json">data/flagged.json</a>   flagged events
+GET <a href="data/board.json">data/board.json</a>     every event</pre>
+  </div>
 
-  <footer>Read-only. It does not trade, sign or connect a wallet, and it cannot settle a market. Built for the Solana Perps and Prediction Markets hackathon, December 2026. Source and tests: <a href="https://github.com/vdimarco/resolution-desk">github.com/vdimarco/resolution-desk</a>.</footer>
+  <footer id="foot">Read-only. Cassandra does not trade, sign or connect a wallet, and she cannot settle a market. Built on Resolution Desk for the Solana Perps and Prediction Markets hackathon, December 2026. Source and tests: <a href="https://github.com/vdimarco/resolution-desk">github.com/vdimarco/resolution-desk</a>.</footer>
 </main>
 
 <script>
 (function () {
-  var PAGE = 60, state = { tier: 'high', q: '', cat: '', sort: 'risk', shown: PAGE };
-  var board = null, full = null, loadingFull = false;
+  var PAGE = 8, flagged = null, full = null, loadingFull = null;
+  var state = { pick: null, q: '', cat: '', shown: { high: PAGE, medium: PAGE, low: PAGE }, copied: false };
+  var LOOK = { high: { v: 'Judgement decides', b: 'JUDGEMENT' }, medium: { v: 'Read the fine print', b: 'FINE PRINT' }, low: { v: 'A source is named', b: 'SOURCE NAMED' } };
+  var PROV = { polymarket: 'Polymarket', kalshi: 'Kalshi', bisonfi: 'Jupiter Forecast' };
+  var CHIPS = [['POLY-90178', 'Jesus returns'], ['POLY-31195', 'Putin out'], ['KXARREST-27JAN', 'Who gets arrested'], ['POLY-89502', 'Bitcoin price'], ['POLY-770450', 'Fed decision']];
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function money(n) {
@@ -169,93 +194,117 @@ GET data/board.json     every event with an open market</pre>
     return '$' + n;
   }
   var dfmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  var tfmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-  function day(s) { var d = s ? new Date(s) : null; return d && !isNaN(d) ? dfmt.format(d) : 'no close date'; }
-  var PROV = { polymarket: 'Polymarket', kalshi: 'Kalshi', bisonfi: 'Jupiter Forecast' };
+  var tfmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
+  function day(s) { var d = s ? new Date(s) : null; return d && !isNaN(d) ? 'closes ' + dfmt.format(d) : 'no close date'; }
+  function data() { return full || flagged; }
+  function find(id) { var d = data(); for (var i = 0; i < d.rows.length; i++) if (d.rows[i].id === id) return d.rows[i]; return null; }
+  function loadFull() {
+    if (!loadingFull) loadingFull = fetch('data/board.json').then(function (r) { return r.json(); }).then(function (d) { full = d; return d; });
+    return loadingFull;
+  }
 
-  function rows() {
-    var src = state.tier === 'all' && full ? full : board, q = state.q.toLowerCase();
-    var out = src.rows.filter(function (r) {
-      if (state.tier === 'high' && r.tier !== 'high') return false;
-      if (state.tier === 'flagged' && r.tier === 'low') return false;
-      if (state.cat && r.category !== state.cat) return false;
-      if (q && r.title.toLowerCase().indexOf(q) < 0 && r.id.toLowerCase().indexOf(q) < 0) return false;
-      return true;
+  function means(r) {
+    if (!r.flags.length) return 'The rules name a source and none of the seven patterns matched. Read them anyway.';
+    var top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
+    return data().why[top.kind];
+  }
+
+  function card() {
+    var r = state.pick && find(state.pick), d = data();
+    if (!r) return;
+    var c = d.calls[r.call], top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
+    var quote = top && top.sentence ? '<div class="quote"><small>The rules, word for word</small><div>“' + esc(top.sentence) + '”</div></div>' : '';
+    var others = r.flags.filter(function (f) { return f !== top; }).map(function (f) { return esc(d.labels[f.kind]); });
+    var src = r.sources.length ? '<div class="src">Linked in the rules: ' + r.sources.slice(0, 2).map(function (u) { return '<a href="' + esc(u) + '" rel="noopener nofollow" target="_blank">' + esc(u.replace(/^https?:\/\//, '').slice(0, 56)) + '</a>'; }).join(', ') + '</div>' : '';
+    $('card').className = 'card t-' + r.tier;
+    $('card').innerHTML = '<div class="band"><div class="v">' + LOOK[r.tier].v + '</div><div class="s">STEP II · HER VERDICT · SCORE ' + r.score + '</div></div>' +
+      '<div class="in"><div class="head"><div><div class="title">' + esc(r.title) + '</div><div class="meta">' + esc(PROV[r.provider] || r.provider) + ' · ' + esc(r.category || 'uncategorised') + ' · ' + day(r.close) + ' · ' + r.open + ' open market' + (r.open === 1 ? '' : 's') + '</div></div>' +
+      '<div class="vol"><b>' + money(r.volume) + '</b><small>reported volume</small></div></div>' +
+      '<div class="who"><small>Who decides</small><div>' + esc(r.who) + '</div></div>' + quote +
+      '<p class="means"><b>What it means for you.</b> ' + esc(means(r)) + (others.length ? ' Also flagged: ' + others.join(', ').toLowerCase() + '.' : '') + '</p>' + src +
+      '<div class="acts"><a class="btn pri" href="https://jup.ag/prediction/' + encodeURIComponent(r.id) + '" rel="noopener" target="_blank">Step III · Open on Jupiter</a>' +
+      '<button class="btn" id="copy">' + (state.copied ? 'Copied' : 'Copy the warning') + '</button>' +
+      '<button class="link" id="cmp">' + (r.tier === 'low' ? 'Compare: a market with no named source' : 'Compare: a market that names its source') + '</button></div></div>' +
+      '<div class="receipt">RECEIPT · event ' + esc(r.id) + ' · quoted from market ' + esc(r.market) + ' · read ' + esc(c ? tfmt.format(new Date(c.fetchedAt)) : '') + ' UTC · response sha256 ' + esc(c ? c.sha256.slice(0, 16) : '') + '… · ' + esc(c ? c.url : '') + '</div>';
+    $('copy').onclick = function () {
+      var text = '"' + r.title + '" has ' + money(r.volume) + ' of volume. Who decides it? ' + r.who + ' ' + location.origin + location.pathname;
+      try { navigator.clipboard.writeText(text); } catch (e) {}
+      state.copied = true; card();
+    };
+    $('cmp').onclick = function () { r.tier === 'low' ? pick('POLY-90178') : pick('POLY-770450'); };
+    document.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === r.id ? 'true' : 'false'); });
+  }
+
+  function pick(id, scroll) {
+    state.copied = false;
+    var go = function () { if (!find(id)) return; state.pick = id; state.q = ''; $('ask').value = ''; hits(); card(); if (scroll) $('verdict').scrollIntoView(); };
+    if (find(id)) go(); else loadFull().then(go);
+  }
+
+  function hits() {
+    var q = state.q.trim().toLowerCase(), box = $('hits');
+    if (!q) { box.innerHTML = ''; return; }
+    var all = data().rows.filter(function (r) { return r.title.toLowerCase().indexOf(q) >= 0 || r.id.toLowerCase() === q; });
+    all.sort(function (a, b) { return b.volume - a.volume; });
+    var note = full ? '' : '<div class="note">Searching flagged markets. Loading the rest…</div>';
+    if (!all.length) { box.innerHTML = '<div class="hits">' + (full ? '<div class="note">No open market on Jupiter matches that.</div>' : note) + '</div>'; return; }
+    box.innerHTML = '<div class="hits">' + all.slice(0, 8).map(function (r) {
+      return '<button class="hit" data-id="' + esc(r.id) + '"><span>' + esc(r.title) + '</span><b style="color:' + (r.tier === 'high' ? 'var(--blue)' : r.tier === 'low' ? 'var(--green)' : 'var(--ink)') + '">' + LOOK[r.tier].b + ' · ' + money(r.volume) + '</b></button>';
+    }).join('') + (all.length > 8 ? '<div class="note">' + (all.length - 8).toLocaleString('en-US') + ' more. Keep typing to narrow it.</div>' : '') + note + '</div>';
+    box.querySelectorAll('.hit').forEach(function (b) { b.onclick = function () { pick(b.dataset.id); }; });
+  }
+
+  function groups() {
+    var d = data(), t = d.totals.byTier, html = '';
+    ['high', 'medium', 'low'].forEach(function (tier) {
+      var rows = d.rows.filter(function (r) { return r.tier === tier && (!state.cat || r.category === state.cat); });
+      rows.sort(function (a, b) { return b.volume - a.volume; });
+      var vol = rows.reduce(function (s, r) { return s + r.volume; }, 0);
+      var total = state.cat ? rows.length.toLocaleString('en-US') + ' events · ' + money(vol) : t[tier].events.toLocaleString('en-US') + ' events · ' + money(t[tier].volume) + ' of volume';
+      html += '<div class="gh"><b style="color:' + (tier === 'high' ? 'var(--blue)' : tier === 'low' ? 'var(--green)' : 'var(--ink)') + '">' + LOOK[tier].v + '</b><span>' + total + '</span></div>';
+      if (tier === 'low' && !full) { html += '<button class="more" data-load="1">Load the ' + t.low.events.toLocaleString('en-US') + ' markets that name a source</button>'; return; }
+      if (!rows.length) { html += '<p class="note" style="padding-left:0">None in this category.</p>'; return; }
+      html += rows.slice(0, state.shown[tier]).map(function (r) {
+        return '<button class="row" data-id="' + esc(r.id) + '"><span class="badge ' + tier + '">' + LOOK[tier].b + '</span><span class="rb"><span class="rt">' + esc(r.title) + '</span><span class="rw">Decided by: ' + esc(r.who) + '</span></span><span class="rv">' + money(r.volume) + '</span></button>';
+      }).join('');
+      if (rows.length > state.shown[tier]) html += '<button class="more" data-more="' + tier + '">Show ' + Math.min(24, rows.length - state.shown[tier]) + ' more of ' + rows.length.toLocaleString('en-US') + '</button>';
     });
-    var far = 8.64e15;
-    if (state.sort === 'volume') out.sort(function (a, b) { return b.volume - a.volume; });
-    else if (state.sort === 'hot') out.sort(function (a, b) { return b.volume24h - a.volume24h; });
-    else if (state.sort === 'close') out.sort(function (a, b) { return (Date.parse(a.close) || far) - (Date.parse(b.close) || far); });
-    else out.sort(function (a, b) { return b.score - a.score || b.volume - a.volume; });
-    return out;
+    $('groups').innerHTML = html;
+    $('groups').querySelectorAll('.row').forEach(function (b) { b.onclick = function () { pick(b.dataset.id, true); }; });
+    $('groups').querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function () { state.shown[b.dataset.more] += 24; groups(); }; });
+    $('groups').querySelectorAll('[data-load]').forEach(function (b) { b.onclick = function () { b.textContent = 'Loading…'; loadFull().then(function () { cats(); groups(); }); }; });
   }
 
-  function rowHtml(r, src) {
-    var why = r.flags.map(function (f) { return '<span>' + esc(src.labels[f.kind]) + (f.count > 1 ? ' ×' + f.count : '') + '</span>'; }).join('');
-    var flags = r.flags.map(function (f) {
-      return '<div class="flag w' + f.weight + '"><h3>' + esc(src.labels[f.kind]) + ' <i>weight ' + f.weight + '</i></h3>' +
-        (f.sentence ? '<blockquote>“' + esc(f.sentence) + '”</blockquote>' : '') + '<p>' + esc(src.why[f.kind]) + '</p></div>';
-    }).join('') || '<div class="flag"><h3>No flags</h3><p>The rules name a source and none of the patterns matched. Read them anyway.</p></div>';
-    var c = src.calls[r.call];
-    var sources = r.sources.length ? 'Sources named in the rules: ' + r.sources.map(function (u) { return '<a href="' + esc(u) + '" rel="noopener nofollow" target="_blank">' + esc(u.replace(/^https?:\/\//, '').slice(0, 60)) + '</a>'; }).join(', ') + '<br>' : '';
-    return '<details><summary><span class="badge ' + r.tier + '">' + r.tier + ' ' + r.score + '</span>' +
-      '<span><span class="t">' + esc(r.title) + '</span><div class="meta">' + esc(PROV[r.provider] || r.provider) + ' · ' + esc(r.category || 'uncategorised') + ' · closes ' + day(r.close) + ' · ' + r.open + ' open market' + (r.open === 1 ? '' : 's') + '</div>' +
-      (why ? '<div class="why">' + why + '</div>' : '') + '</span>' +
-      '<span class="vol">' + money(r.volume) + '<small>' + money(r.volume24h) + ' in 24h</small></span></summary>' +
-      '<div class="body">' + flags + '<p class="facts">' + sources +
-      'Quoted from market <code>' + esc(r.market) + '</code>' + (r.marketTitle ? ' (' + esc(r.marketTitle) + ')' : '') + (r.flagged > 1 ? ', and ' + (r.flagged - 1) + ' more in this event score the same' : '') + '<br>' +
-      '<a href="https://jup.ag/prediction/' + encodeURIComponent(r.id) + '" rel="noopener" target="_blank">Open on Jupiter</a> · read ' + esc(c ? tfmt.format(new Date(c.fetchedAt)) + ' UTC' : '') + ' · sha256 ' + esc(c ? c.sha256.slice(0, 16) : '') + '…<br>' +
-      'Request: ' + esc(c ? c.url : '') + '</p></div></details>';
-  }
-
-  function render() {
-    if (!board) return;
-    if (state.tier === 'all' && !full) {
-      $('count').textContent = 'Loading every market (4 MB)…';
-      if (!loadingFull) { loadingFull = true; fetch('data/board.json').then(function (r) { return r.json(); }).then(function (d) { full = d; render(); }).catch(function () { $('count').textContent = 'The full list did not load. Reload to try again.'; loadingFull = false; }); }
-      return;
-    }
-    var src = state.tier === 'all' ? full : board, list = rows(), vol = list.reduce(function (s, r) { return s + r.volume; }, 0);
-    $('count').textContent = list.length.toLocaleString('en-US') + ' event' + (list.length === 1 ? '' : 's') + ' · ' + money(vol) + ' volume';
-    $('list').innerHTML = list.length ? list.slice(0, state.shown).map(function (r) { return rowHtml(r, src); }).join('') : '<p class="empty">Nothing matches. Try "All" to search every market.</p>';
-    $('more').hidden = list.length <= state.shown;
-    $('more').textContent = 'Show ' + Math.min(PAGE, list.length - state.shown) + ' more';
+  function cats() {
+    var seen = {}; data().rows.forEach(function (r) { if (r.category) seen[r.category] = 1; });
+    $('cat').innerHTML = '<option value="">All categories</option>' + Object.keys(seen).sort().map(function (c) { return '<option' + (c === state.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
   }
 
   function head() {
-    var t = board.totals, hi = t.byTier.high;
-    $('sHigh').textContent = money(hi.volume);
-    $('sHighL').textContent = 'volume in ' + hi.events + ' high-flag events';
-    $('sEvents').textContent = t.events.toLocaleString('en-US');
-    $('sVol').textContent = money(t.volume);
-    var cp = t.byKind['consensus-primary'];
-    if (cp) $('ledeFig').textContent = cp.events + ' events, with ' + money(cp.volume) + ' of volume, name no source at all: they resolve on "a consensus of credible reporting".';
-    $('asof').textContent = 'Read from the Jupiter Prediction API between ' + tfmt.format(new Date(board.fetchedFrom)) + ' and ' + tfmt.format(new Date(board.fetchedTo)) + ' UTC, in ' + board.calls.length + ' requests. ' + t.markets.toLocaleString('en-US') + ' open markets in all.';
-    var order = Object.keys(board.weights).sort(function (a, b) { return board.weights[b] - board.weights[a]; });
-    $('kinds').innerHTML = order.map(function (k) {
+    var d = flagged, t = d.totals, cp = t.byKind['consensus-primary'] || { events: 0, volume: 0 };
+    $('fN').textContent = money(cp.volume);
+    $('fP').innerHTML = 'sits in ' + cp.events + ' events that name no source at all. They resolve on <i>"a consensus of credible reporting"</i>. She read ' + t.markets.toLocaleString('en-US') + ' open markets in ' + t.events.toLocaleString('en-US') + ' events to find them.';
+    $('count').textContent = 'Tap a market to see her verdict · read ' + tfmt.format(new Date(d.fetchedTo)) + ' UTC, in ' + d.calls.length + ' requests';
+    var order = Object.keys(d.weights).sort(function (a, b) { return d.weights[b] - d.weights[a]; });
+    $('omens').innerHTML = order.map(function (k) {
       var x = t.byKind[k] || { events: 0, volume: 0 };
-      return '<tr><td><b>' + esc(board.labels[k]) + '</b></td><td class="num">' + board.weights[k] + '</td><td>' + esc(board.why[k]) + '</td><td class="num">' + x.events.toLocaleString('en-US') + '</td><td class="num">' + money(x.volume) + '</td></tr>';
+      return '<div class="om"><span><b>' + d.weights[k] + '</b>' + esc(d.labels[k]) + '<small>' + esc(d.why[k]) + '</small></span><span>' + x.events.toLocaleString('en-US') + ' · ' + money(x.volume) + '</span></div>';
     }).join('');
-    var cats = {}; board.rows.forEach(function (r) { if (r.category) cats[r.category] = 1; });
-    $('cat').innerHTML = '<option value="">All categories</option>' + Object.keys(cats).sort().map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
-    var s = board.rows[0];
-    if (s) $('sample').textContent = JSON.stringify({ id: s.id, title: s.title, tier: s.tier, score: s.score, volume: s.volume, flags: s.flags.map(function (f) { return { kind: f.kind, weight: f.weight, sentence: f.sentence }; }), call: board.calls[s.call] }, null, 1);
+    $('chips').innerHTML = '<span>or pick one:</span>' + CHIPS.map(function (c) { return '<button class="chip" data-id="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('');
+    document.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { pick(b.dataset.id); }; });
   }
 
-  document.querySelectorAll('.chip').forEach(function (c) {
-    c.addEventListener('click', function () {
-      state.tier = c.dataset.tier; state.shown = PAGE;
-      document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-      render();
-    });
-  });
-  $('q').addEventListener('input', function (e) { state.q = e.target.value.trim(); state.shown = PAGE; render(); });
-  $('cat').addEventListener('change', function (e) { state.cat = e.target.value; state.shown = PAGE; render(); });
-  $('sort').addEventListener('change', function (e) { state.sort = e.target.value; state.shown = PAGE; render(); });
-  $('more').addEventListener('click', function () { state.shown += PAGE; render(); });
+  $('ask').addEventListener('input', function (e) { state.q = e.target.value; hits(); });
+  $('cat').addEventListener('change', function (e) { state.cat = e.target.value; state.shown = { high: PAGE, medium: PAGE, low: PAGE }; groups(); });
 
-  fetch('data/flagged.json').then(function (r) { return r.json(); }).then(function (d) { board = d; head(); render(); })
-    .catch(function () { $('list').innerHTML = '<p class="empty">The market data did not load. Reload the page to try again.</p>'; $('asof').textContent = ''; });
+  fetch('data/flagged.json').then(function (r) { return r.json(); }).then(function (d) {
+    flagged = d; head(); cats(); groups();
+    var want = new URLSearchParams(location.search).get('m');
+    pick(want && find(want) ? want : (find('POLY-90178') ? 'POLY-90178' : d.rows[0].id));
+    if (want && !find(want)) pick(want);
+    // the rest of the markets, so search covers everything
+    loadFull().then(function () { cats(); groups(); hits(); }).catch(function () {});
+  }).catch(function () { $('card').innerHTML = '<div class="in"><p class="means">The market data did not load. Reload the page to try again.</p></div>'; });
 })();
 </script>
 </body>

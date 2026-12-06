@@ -124,3 +124,34 @@ export function scoreRules(
   const score = flags.reduce((s, f) => s + f.weight, 0);
   return { score, tier: tierOf(score), flags, sources };
 }
+
+/** Shorten a source URL to its host, for a one-line answer. */
+function host(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * One plain line answering "who decides this market?", built only from the flags and the
+ * sources found in the rules. It names a host when the rules link one and never guesses a name.
+ */
+export function whoDecides(risk: Risk): string {
+  const has = (k: FlagKind) => risk.flags.some((f) => f.kind === k);
+  // An image or upload link in the rules is an illustration, not a resolution source.
+  const first = risk.sources.find((u) => !/\.(png|jpe?g|gif|webp|svg)(\?|$)|amazonaws\.com/i.test(u));
+  const src = first ? host(first) : "";
+  if (has("no-rules")) return "Unknown. The API returned no rules for this market.";
+  if (has("consensus-primary")) return "A consensus of credible reporting. No source is named.";
+  if (has("discretion")) return "The operator, at its own discretion in some cases.";
+  if (has("clarified")) {
+    const n = risk.flags.find((f) => f.kind === "clarified")?.count ?? 1;
+    return `The written rules${src ? ` (${src})` : ""}, plus ${n} dated clarification${n === 1 ? "" : "s"} added later.`;
+  }
+  if (has("operator-clarification")) return `${src ? `The source at ${src}` : "A named data source"}. If its figure is missing or revised, the operator decides.`;
+  if (has("no-source")) return "Nobody. The rules name no source.";
+  if (has("consensus-backup")) return `${src ? `The source at ${src}` : "A named source"} first. A consensus of reporting is the backup.`;
+  return src ? `The source linked in the rules: ${src}.` : "A source named in the rules.";
+}
