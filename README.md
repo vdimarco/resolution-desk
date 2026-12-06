@@ -10,7 +10,7 @@ On the read of 6 Dec 2026 (88 requests, 01:36 to 01:40 UTC): 8,551 events with a
 
 - The site: [docs/index.html](docs/index.html), a static page. Search any of the 8,551 events, get the verdict card with a receipt (event, fetch time, sha256, request URL), open the market on Jupiter, or copy the warning. The board below it groups every event by verdict. `?m=<eventId>` links straight to one market.
 - The feed: [docs/data/flagged.json](docs/data/flagged.json) (high and medium events) and `docs/data/board.json` (everything). Each row carries the verdict tier, the `who` line, the quoted sentence, and its request: URL, UTC fetch time, HTTP status, sha256 of the body.
-- The design was explored as three directions on a Claude Design canvas; the marble one was built.
+- The design was explored as four directions on a Claude Design canvas. The site uses the last one: black, gold leaf and ember, with motion. The statue of Cassandra and her looping clip were generated with fal and are AI-generated.
 - Rebuild it: `bun run src/fetchall.ts runs/board` reads every event (about 4 minutes at Jupiter's keyless rate limit), then `bun run src/board.ts` scores it and writes the feed. The scorer is [src/risk.ts](src/risk.ts).
 
 The flags are pattern matching with fixed weights, shown on the page. They have not been tested against a history of disputed markets, so a flag is a reason to read the rules, not a forecast. Volume is what Jupiter's API reports for the event on its source venue (Polymarket or Kalshi), not money traded through Jupiter.
