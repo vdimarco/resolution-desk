@@ -5,38 +5,11 @@
 //   bun run src/board.ts [runs/board/pages.json] [docs/data]
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import type { JupEvent, Market } from "./jupiter.ts";
 import type { CallRecord } from "./ledger.ts";
-import { KIND_LABEL, KIND_WHY, scoreRules, WEIGHTS, whoDecides, type Flag, type Tier } from "./risk.ts";
+import { KIND_LABEL, KIND_WHY, WEIGHTS, type Tier } from "./risk.ts";
+import { rowFromEvent, type ApiEvent, type BoardRow } from "./row.ts";
 
-/** The API reports volume in millionths of a US dollar: buyYesPriceUsd 953000 is $0.953. */
-export const USD_SCALE = 1_000_000;
-
-export interface BoardRow {
-  id: string;
-  provider: string;
-  title: string;
-  category: string;
-  /** ISO close time of the event, as the API gives it. */
-  close: string | null;
-  /** Venue volume in US dollars, all time and last 24 hours, as the API reports them for the event. */
-  volume: number;
-  volume24h: number;
-  /** Open markets in the event, and how many of them carry the top score. */
-  open: number;
-  flagged: number;
-  score: number;
-  tier: Tier;
-  flags: Flag[];
-  /** One plain line: who or what decides this market. */
-  who: string;
-  /** The open market the flags are quoted from (highest score; first on a tie). */
-  market: string;
-  marketTitle: string;
-  sources: string[];
-  /** Index into `calls`: the request this event came from. */
-  call: number;
-}
+export { USD_SCALE, type BoardRow } from "./row.ts";
 
 export interface Board {
   generatedAt: string;
@@ -56,11 +29,6 @@ export interface Board {
   rows: BoardRow[];
 }
 
-function usd(raw: unknown): number {
-  const n = Number(raw ?? 0);
-  return Number.isFinite(n) ? Math.round(n / USD_SCALE) : 0;
-}
-
 export function buildBoard(calls: CallRecord[], generatedAt: string): Board {
   const rows: BoardRow[] = [];
   const outCalls: Board["calls"] = [];
@@ -68,44 +36,17 @@ export function buildBoard(calls: CallRecord[], generatedAt: string): Board {
   let markets = 0;
   for (const call of calls) {
     if (!call.ok) continue;
-    const data = (call.response as { data?: (JupEvent & { rulesPdf?: string; volume24hr?: string })[] }).data ?? [];
+    const data = (call.response as { data?: ApiEvent[] }).data ?? [];
     const callIdx = outCalls.length;
     outCalls.push({ url: call.url, fetchedAt: call.fetchedAt, status: call.status, sha256: call.responseSha256 });
     for (const ev of data) {
       // /events is paged by position while events come and go, so one event can appear on two pages.
       if (seen.has(ev.eventId)) continue;
-      const open = (ev.markets ?? []).filter((m: Market) => m.status === "open");
-      if (open.length === 0) continue;
+      const row = rowFromEvent(ev, callIdx);
+      if (!row) continue;
       seen.add(ev.eventId);
-      markets += open.length;
-      let best: { risk: ReturnType<typeof scoreRules>; m: Market } | undefined;
-      let flagged = 0;
-      for (const m of open) {
-        const risk = scoreRules(m.rulesPrimary, m.rulesSecondary, ev.rulesPdf);
-        if (!best || risk.score > best.risk.score) {
-          best = { risk, m };
-          flagged = 1;
-        } else if (risk.score === best.risk.score) flagged++;
-      }
-      rows.push({
-        id: ev.eventId,
-        provider: open[0]!.provider,
-        title: ev.metadata?.title ?? ev.eventId,
-        category: ev.category ?? "",
-        close: ev.metadata?.closeTime ?? null,
-        volume: usd(ev.volumeUsd),
-        volume24h: usd(ev.volume24hr),
-        open: open.length,
-        flagged,
-        score: best!.risk.score,
-        tier: best!.risk.tier,
-        flags: best!.risk.flags,
-        who: whoDecides(best!.risk),
-        market: best!.m.marketId,
-        marketTitle: best!.m.title ?? "",
-        sources: best!.risk.sources.slice(0, 4),
-        call: callIdx,
-      });
+      markets += row.open;
+      rows.push(row);
     }
   }
   rows.sort((a, b) => b.score - a.score || b.volume - a.volume || a.id.localeCompare(b.id));

@@ -77,6 +77,8 @@
   .card { margin-top: 4px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line2); clip-path: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
   .band { padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: inset 0 0 0 1px var(--gold); }
   .band .v { font: 30px var(--carve); letter-spacing: .16em; text-transform: uppercase; } .band .s { font: 13px var(--mono); letter-spacing: .08em; }
+  .pill { display: inline-block; margin-left: 12px; padding: 4px 8px; font: 12px var(--mono); letter-spacing: .08em; box-shadow: inset 0 0 0 1px currentColor; }
+  .pill.on { animation: pulse 1.6s ease-in-out infinite; }
   .t-high .band { background: var(--ember); color: var(--bg); } .t-medium .band { background: var(--gold); color: var(--bg); } .t-low .band { background: transparent; color: var(--bone); }
   .card.dec .band .v { animation: dec .7s ease-out both; } .card.dec .in { animation: dec .9s ease-out both; }
   .in { padding: clamp(20px, 3vw, 30px) clamp(18px, 3vw, 28px) 28px; }
@@ -216,6 +218,7 @@
   <footer id="foot">Read-only. Cassandra does not trade, sign or connect a wallet, and she cannot settle a market. The statue is AI-generated. Built on Resolution Desk for the Solana Perps and Prediction Markets hackathon, December 2026. Source and tests: <a href="https://github.com/vdimarco/resolution-desk">github.com/vdimarco/resolution-desk</a>.</footer>
 </main>
 
+<script src="live.js"></script>
 <script>
 (function () {
   var PAGE = 8, flagged = null, full = null, loadingFull = null;
@@ -247,28 +250,52 @@
     return data().why[top.kind];
   }
 
-  function card() {
-    var r = state.pick && find(state.pick), d = data();
-    if (!r) return;
-    var c = d.calls[r.call], top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
+  // A live read of one event, straight from Jupiter's API in the visitor's browser, scored by the
+  // same code as the snapshot (live.js is bundled from src/row.ts). Falls back to the snapshot.
+  var live = {};
+  function sha(text) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }
+  function readLive(id) {
+    var L = live[id];
+    if (!window.Cassandra || (L && Date.now() - L.t < 45000)) return;
+    live[id] = { state: 'reading', row: L && L.row, at: L && L.at, sha: L && L.sha, url: L && L.url, t: Date.now() };
+    if (state.pick === id) card(true);
+    var url = 'https://api.jup.ag/prediction/v1/events/' + encodeURIComponent(id), at = new Date().toISOString();
+    fetch(url, { headers: { accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (text) { return sha(text).then(function (h) { var row = window.Cassandra.rowFromEvent(JSON.parse(text), -1); live[id] = { state: row ? 'live' : 'closed', row: row, at: at, sha: h, url: url, t: Date.now() }; }); })
+      .catch(function (e) { live[id] = { state: 'failed', why: String(e && e.message || e), t: Date.now() }; })
+      .then(function () { if (state.pick === id) card(true); });
+  }
+  function cents(p) { var c = p * 100; return (c < 10 ? c.toFixed(1) : Math.round(c)) + '¢'; }
+
+  function card(quiet) {
+    var snap = state.pick && find(state.pick), d = data();
+    if (!snap) return;
+    var L = live[snap.id] || {}, isLive = !!L.row, r = L.row || snap;
+    var c = isLive ? { fetchedAt: L.at, sha256: L.sha, url: L.url } : d.calls[snap.call];
+    var pill = L.state === 'reading' && !isLive ? '<span class="pill">READING LIVE…</span>' : isLive ? '<span class="pill on">● LIVE</span>' : '<span class="pill">SNAPSHOT</span>';
+    var changed = isLive && r.tier !== snap.tier ? ' The verdict has changed since the snapshot, which said "' + LOOK[snap.tier].v + '".' : '';
+    var gone = L.state === 'closed' ? ' Jupiter now lists no open market for this event, so this is the last snapshot.' : L.state === 'failed' ? ' A live read was not possible from here (' + esc(L.why) + '), so this is the last snapshot.' : '';
+    var top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
     var quote = top && top.sentence ? '<div class="quote"><small>The rules, word for word</small><div>“' + esc(top.sentence) + '”</div></div>' : '';
     var others = r.flags.filter(function (f) { return f !== top; }).map(function (f) { return esc(d.labels[f.kind]); });
     var src = r.sources.length ? '<div class="src">Linked in the rules: ' + r.sources.slice(0, 2).map(function (u) { return '<a href="' + esc(u) + '" rel="noopener nofollow" target="_blank">' + esc(u.replace(/^https?:\/\//, '').slice(0, 56)) + '</a>'; }).join(', ') + '</div>' : '';
     $('card').className = 'card t-' + r.tier;
-    $('card').innerHTML = '<div class="band"><div class="v">' + LOOK[r.tier].v + '</div><div class="s">II // HER VERDICT // SCORE ' + r.score + '</div></div>' +
-      '<div class="in"><div class="head"><div><div class="title">' + esc(r.title) + '</div><div class="meta">' + esc(PROV[r.provider] || r.provider) + ' · ' + esc(r.category || 'uncategorised') + ' · ' + day(r.close) + ' · ' + r.open + ' open market' + (r.open === 1 ? '' : 's') + '</div></div>' +
+    $('card').innerHTML = '<div class="band"><div class="v">' + LOOK[r.tier].v + '</div><div class="s">II // HER VERDICT // SCORE ' + r.score + pill + '</div></div>' +
+      '<div class="in"><div class="head"><div><div class="title">' + esc(r.title) + '</div><div class="meta">' + esc(PROV[r.provider] || r.provider) + ' · ' + esc(r.category || 'uncategorised') + ' · ' + day(r.close) + ' · ' + r.open + ' open market' + (r.open === 1 ? '' : 's') + (r.yes != null ? ' · ' + (r.open > 1 && r.marketTitle ? '“' + esc(r.marketTitle) + '” ' : '') + 'Yes costs ' + cents(r.yes) : '') + '</div></div>' +
       '<div class="vol"><b>' + money(r.volume) + '</b><small>reported volume</small></div></div>' +
       '<div class="who"><small>Who decides</small><div>' + esc(r.who) + '</div></div>' + quote +
-      '<p class="means"><b>What it means for you.</b> ' + esc(means(r)) + (others.length ? ' Also flagged: ' + others.join(', ').toLowerCase() + '.' : '') + '</p>' + src +
+      '<p class="means"><b>What it means for you.</b> ' + esc(means(r)) + (others.length ? ' Also flagged: ' + others.join(', ').toLowerCase() + '.' : '') + esc(changed) + gone + '</p>' + src +
       '<div class="acts"><a class="btn pri" href="https://jup.ag/prediction/' + encodeURIComponent(r.id) + '" rel="noopener" target="_blank">III // Open on Jupiter</a>' +
       '<button class="btn" id="copy">' + (state.copied ? 'Copied' : 'Copy the warning') + '</button>' +
       '<button class="link" id="cmp">' + (r.tier === 'low' ? 'Compare: a market with no named source' : 'Compare: a market that names its source') + '</button></div></div>' +
-      '<div class="receipt">&gt; RECEIPT // event ' + esc(r.id) + ' · quoted from market ' + esc(r.market) + ' · read ' + esc(c ? tfmt.format(new Date(c.fetchedAt)) : '') + ' UTC · response sha256 ' + esc(c ? c.sha256.slice(0, 16) : '') + '… · ' + esc(c ? c.url : '') + '</div>';
-    var cd = $('card'); cd.classList.remove('dec'); void cd.offsetWidth; cd.classList.add('dec');
+      '<div class="receipt">&gt; ' + (isLive ? 'LIVE RECEIPT' : 'SNAPSHOT RECEIPT') + ' // event ' + esc(r.id) + ' · quoted from market ' + esc(r.market) + ' · read ' + esc(c ? tfmt.format(new Date(c.fetchedAt)) : '') + ' UTC' + (isLive ? ' by your browser' : '') + ' · response sha256 ' + esc(c ? c.sha256.slice(0, 16) : '') + '… · ' + esc(c ? c.url : '') + '</div>';
+    var cd = $('card');
+    if (!quiet) { cd.classList.remove('dec'); void cd.offsetWidth; cd.classList.add('dec'); } else cd.classList.remove('dec');
     $('copy').onclick = function () {
-      var text = '"' + r.title + '" has ' + money(r.volume) + ' of volume. Who decides it? ' + r.who + ' ' + location.origin + location.pathname;
+      var text = '"' + r.title + '" has ' + money(r.volume) + ' of volume. Who decides it? ' + r.who + ' ' + location.origin + location.pathname + '?m=' + encodeURIComponent(r.id);
       try { navigator.clipboard.writeText(text); } catch (e) {}
-      state.copied = true; card();
+      state.copied = true; card(true);
     };
     $('cmp').onclick = function () { r.tier === 'low' ? pick('POLY-90178') : pick('POLY-770450'); };
     document.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === r.id ? 'true' : 'false'); });
@@ -276,7 +303,7 @@
 
   function pick(id, scroll) {
     state.copied = false;
-    var go = function () { if (!find(id)) return; state.pick = id; state.q = ''; $('ask').value = ''; hits(); card(); if (scroll) $('verdict').scrollIntoView(); };
+    var go = function () { if (!find(id)) return; state.pick = id; state.q = ''; $('ask').value = ''; hits(); card(); readLive(id); if (scroll) $('verdict').scrollIntoView(); };
     if (find(id)) go(); else loadFull().then(go);
   }
 
@@ -334,7 +361,9 @@
     var d = flagged, t = d.totals, cp = t.byKind['consensus-primary'] || { events: 0, volume: 0 };
     countUp($('fN'), cp.volume); ticker(d);
     $('fP').innerHTML = 'sits in ' + cp.events + ' events that name no source at all. They resolve on <em>"a consensus of credible reporting"</em>. She read ' + t.markets.toLocaleString('en-US') + ' open markets in ' + t.events.toLocaleString('en-US') + ' events to find them.';
-    $('count').textContent = 'Tap a market to see her verdict · read ' + tfmt.format(new Date(d.fetchedTo)) + ' UTC, in ' + d.calls.length + ' requests';
+    var mins = Math.max(0, Math.round((Date.now() - Date.parse(d.fetchedTo)) / 60000));
+    var age = mins < 60 ? mins + ' min ago' : mins < 2880 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
+    $('count').textContent = 'Tap a market for a live read · full board last read ' + age + ' (' + tfmt.format(new Date(d.fetchedTo)) + ' UTC, ' + d.calls.length + ' requests)';
     var order = Object.keys(d.weights).sort(function (a, b) { return d.weights[b] - d.weights[a]; });
     $('omens').innerHTML = order.map(function (k) {
       var x = t.byKind[k] || { events: 0, volume: 0 };
@@ -354,6 +383,8 @@
     if (want && !find(want)) pick(want);
     // the rest of the markets, so search covers everything
     loadFull().then(function () { cats(); groups(); hits(); }).catch(function () {});
+    // keep the open verdict fresh while the page is in view
+    setInterval(function () { if (state.pick && document.visibilityState === 'visible') readLive(state.pick); }, 60000);
   }).catch(function () { $('card').innerHTML = '<div class="in"><p class="means">The market data did not load. Reload the page to try again.</p></div>'; });
 })();
 </script>

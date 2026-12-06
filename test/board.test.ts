@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { buildBoard } from "../src/board";
+import { rowFromEvent } from "../src/row";
 import type { CallRecord } from "../src/ledger";
 import { scoreRules, tierOf, whoDecides } from "../src/risk";
 import { loadJson, RESEARCH } from "./helpers";
@@ -89,4 +90,16 @@ test("whoDecides answers in one line and names a host only when the rules link o
   expect(who("Resolves per https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.")).toBe("The source linked in the rules: federalreserve.gov.");
   expect(who("The primary resolution source for this market will be information from the government of France, however a consensus of credible reporting will also be used.")).toBe("A named source first. A consensus of reporting is the backup.");
   expect(who("Clarification (9/25/25): surrender counts.", "https://assets.kalshi.com/contract_terms/ARREST.pdf")).toBe("The written rules (assets.kalshi.com), plus 1 dated clarification added later.");
+});
+
+test("rowFromEvent is the one scorer for snapshot and live reads, and carries the Yes price", () => {
+  const response = loadJson<{ data: Parameters<typeof rowFromEvent>[0][] }>(join(RESEARCH, "events.json"));
+  const fed = response.data.find((e) => e.eventId === "POLY-770450")!;
+  const row = rowFromEvent(fed, -1)!;
+  expect(row.call).toBe(-1);
+  expect(row.volume).toBe(92515967);
+  // the quoted market's buyYesPriceUsd is 953000 millionths of a dollar
+  expect(row.market).toBe("POLY-3215008");
+  expect(row.yes).toBe(0.953);
+  expect(rowFromEvent({ eventId: "X", markets: [{ marketId: "X-1", provider: "polymarket", status: "closed", result: "yes" }] }, 0)).toBeNull();
 });
