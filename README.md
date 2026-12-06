@@ -1,5 +1,7 @@
 # Cassandra
 
+**Live: https://resolution-desk-vdimarcos-projects.vercel.app**
+
 *She read the rules. Nobody listened.* (The repository and the command-line tool underneath are still named Resolution Desk.)
 
 **Who decides your market?** Name a prediction market on Jupiter and Cassandra tells you who decides it, before you buy. She reads the rules of every open market, gives one of three verdicts ("Judgement decides", "Read the fine print", "A source is named"), answers "who decides" in one line, and quotes the exact sentence. For people and for trading bots.
