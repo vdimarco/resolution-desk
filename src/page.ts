@@ -95,7 +95,7 @@ if (import.meta.main) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="Findings from Resolution Desk, a read-only tool that reads Jupiter prediction markets and Solana to tell a holder what decides a market and why it has not settled.">
+<meta name="description" content="Findings from Resolution Desk, a read-only pre-trade risk check for Jupiter prediction markets on Solana: what decides a market, where it can end in a dispute, and how long settlement normally takes.">
 <style>
   @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Italic.woff2") format("woff2"); font-style: italic; font-display: swap; }

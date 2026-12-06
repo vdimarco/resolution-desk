@@ -1,12 +1,12 @@
 # Resolution Desk
 
-A read-only command-line tool for people who hold positions in prediction markets on Solana through Jupiter. It answers three questions the app does not answer clearly:
+A pre-trade risk check for prediction markets on Solana through Jupiter, for people and for trading agents. Run it before you buy, and it tells you how this market could go wrong for you:
 
-1. What exactly decides this market? (`card`)
-2. The market closed. Why has it not settled, and how long is that normal? (`scan`, `watch`)
-3. For a Bitcoin Up/Down window: was the outcome clear, or inside the noise between price sources? (`check`)
+1. **Can this market end in a dispute?** (`card`) It quotes the sentence that decides the market, the resolution sources, the fallback rules, and every vague phrase ("sole discretion", "credible", "according to") with its sentence.
+2. **Is a Bitcoin Up/Down window a coin flip on the data?** (`check`) It compares two spot venues and says whether the move was clear or inside the gap between price sources.
+3. **If it closes, how long should settlement take?** (`scan`, `watch`) A 25-hour watch gives the normal wait, so a holder can tell an ordinary delay from a stuck market.
 
-It does not trade, sign, or connect a wallet. It needs no API keys.
+Every number traces to a logged request, so an agent can check a fact before it acts on it. It does not trade, sign, or connect a wallet, and it needs no API keys. It cannot settle a market or recover funds.
 
 ## Demo and findings
 
@@ -19,7 +19,7 @@ It does not trade, sign, or connect a wallet. It needs no API keys.
 The short version, from runs on 3 to 5 Dec 2026:
 
 - Over a 25-hour watch of 1,694 Jupiter Forecast markets, close to settled took a median of 4.7 min and at most 21.8 min.
-- Six Forecast markets have said `resolving` for 178 days. For the one checked onchain, the market account no longer exists and the outcome token supply is 0.
+- Six Forecast markets have said `resolving` for 178 days. For the one checked onchain, the market account no longer exists, so the API status looks stale. Whether anyone still holds a position in them is not known: outcome supply reads 0 for every Forecast mint checked, open ones included, so it does not measure holders.
 
 ![scan output](docs/screenshots/scan.png)
 
@@ -139,15 +139,12 @@ Not verified:
 
 - What the outcome supply means for open interest. Every Forecast outcome mint read on 3 Dec (five of them) had a supply of 0.
 - Why three Forecast events that closed on 10 and 11 June 2026 still show `resolving`. Their market accounts no longer exist onchain (`getAccountInfo` returns null), so the API status looks stale. This is an observation, not an explanation.
-- Settlement lag over a full day. The recorded watch ran for five ticks only.
 - Which endpoint is right when `GET /markets/{id}` says settled and `/events` says resolving.
 - That the spot-venue verdict matches Chainlink in general. It is a cross-check, and it says "too close to call" exactly when public data cannot settle the question.
 - Type checking: the project has no dependencies, so there is no `tsc` run. Bun runs the TypeScript directly.
 
 ## Not built
 
-- The static report page and the footnoted memo planned for 5 Dec.
-- A full-day `watch` run and the settlement-lag numbers from it.
 - Assets other than Bitcoin in `check`.
 - Decoding of the rest of the market account, or of the outcome mint's Token-2022 extensions.
 - Trading, signing, wallets. Out of scope.

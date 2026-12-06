@@ -28,7 +28,7 @@ The chain tells a different story. For `BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLya
 - `getAccountInfo` on the market account returns no account (footnote 8). It is closed or was never created.
 - `getTokenSupply` on the Up outcome mint returns a supply of 0 (footnote 9).
 
-So the API shows a market waiting to settle while Solana shows nothing left to settle and no outcome tokens outstanding. A holder checking the app would see "resolving"; a holder reading the chain would see that no one holds this market. This is the gap the tool exists to close: it reads the accounts directly instead of trusting the API's summary. We checked one of the six markets onchain; the other five have not been checked.
+So the API shows a market waiting to settle while Solana has no market account left to settle. The API status looks stale. The supply of 0 does not show that no one holds a position: every Forecast outcome mint read on 3 Dec had a supply of 0, open markets included, so this tool cannot yet measure positions from the mint. The tool reads the accounts directly instead of trusting the API's summary, which is how the disagreement shows up. We checked one of the six markets onchain; the other five have not been checked.
 
 ## 3. Old windows cannot be cross-checked on public data
 
