@@ -1,10 +1,10 @@
-// Builds docs/index.html, the static report page, from MEMO.md. No dependencies: a small Markdown
+// Builds docs/memo.html, the static report page, from MEMO.md. No dependencies: a small Markdown
 // subset (headings, paragraphs, lists, tables, inline code, bold, links) is enough for the memo.
-// usage: bun run src/page.ts [MEMO.md] [docs/index.html]
+// usage: bun run src/page.ts [MEMO.md] [docs/memo.html]
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { dirname } from "path";
 
-const [src = "MEMO.md", out = "docs/index.html"] = process.argv.slice(2);
+const [src = "MEMO.md", out = "docs/memo.html"] = process.argv.slice(2);
 
 export function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -134,7 +134,7 @@ if (import.meta.main) {
 </head>
 <body>
 <main>
-<p class="kicker">Resolution Desk</p>
+<p class="kicker"><a href="index.html">Resolution Desk</a> · settlement findings</p>
 <h1>${inline(title)}</h1>
 ${withChart}
 <footer>Generated from <code>MEMO.md</code> by <code>src/page.ts</code>. Every number traces to a generated report in <code>runs/</code> and from there to the exact API or RPC request in its call ledger.</footer>

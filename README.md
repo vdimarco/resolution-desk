@@ -1,8 +1,18 @@
 # Resolution Desk
 
-A pre-trade risk check for prediction markets on Solana through Jupiter, for people and for trading agents. Run it before you buy, and it tells you how this market could go wrong for you:
+**Who decides your market?** A dispute-risk board for every open prediction market on Jupiter, for people and for trading bots. It reads each market's rules and flags the ones where the outcome rests on someone's judgement and not on a named source. Each flag quotes the exact sentence.
 
-1. **Can this market end in a dispute?** (`card`) It quotes the sentence that decides the market, the resolution sources, the fallback rules, and every vague phrase ("sole discretion", "credible", "according to") with its sentence.
+On the read of 6 Dec 2026 (88 requests, 01:36 to 01:40 UTC): 8,551 events with an open market, 118,864 open markets. 195 events, with $544M of reported volume, name no resolution source at all and resolve on "a consensus of credible reporting". One of them is "Will Jesus Christ return before 2027?", with $70M of volume.
+
+- The board: [docs/index.html](docs/index.html), a static page. Search, filter by tier and category, sort by volume or closing date, and open any row for the quoted sentence and the request it came from.
+- The feed: [docs/data/flagged.json](docs/data/flagged.json) (high and medium events) and `docs/data/board.json` (everything). Each row cites its request: URL, UTC fetch time, HTTP status, sha256 of the body.
+- Rebuild it: `bun run src/fetchall.ts runs/board` reads every event (about 4 minutes at Jupiter's keyless rate limit), then `bun run src/board.ts` scores it and writes the feed. The scorer is [src/risk.ts](src/risk.ts).
+
+The flags are pattern matching with fixed weights, shown on the page. They have not been tested against a history of disputed markets, so a flag is a reason to read the rules, not a forecast. Volume is what Jupiter's API reports for the event on its source venue (Polymarket or Kalshi), not money traded through Jupiter.
+
+The command-line tool underneath answers three more questions about one market:
+
+1. **What exactly decides it?** (`card`) It quotes the sentence that decides the market, the resolution sources, the fallback rules and the dates, and for Jupiter Forecast markets it reads the market account from Solana.
 2. **Is a Bitcoin Up/Down window a coin flip on the data?** (`check`) It compares two spot venues and says whether the move was clear or inside the gap between price sources.
 3. **If it closes, how long should settlement take?** (`scan`, `watch`) A 25-hour watch gives the normal wait, so a holder can tell an ordinary delay from a stuck market.
 
@@ -13,7 +23,7 @@ Every number traces to a logged request, so an agent can check a fact before it 
 - Demo video (98 s, presented by Claudia, with captions): [docs/demo.mp4](docs/demo.mp4)
 - Vertical short, "Solana Cold Case #178" (53 s, 9:16, for social): [docs/cold-case-178.mp4](docs/cold-case-178.mp4)
 - The presenter is AI-generated. Character based on [Claudia](https://claudia.gallery) by anabology, an open character.
-- Findings memo, every number cited: [MEMO.md](MEMO.md), also built as a static page in [docs/index.html](docs/index.html) by `bun run src/page.ts`
+- Findings memo, every number cited: [MEMO.md](MEMO.md), also built as a static page in [docs/memo.html](docs/memo.html) by `bun run src/page.ts`
 - The cited reports and their call ledgers: [evidence/](evidence/)
 
 The short version, from runs on 3 to 5 Dec 2026:

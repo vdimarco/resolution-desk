@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolution Desk: what the data says</title>
+<meta name="description" content="Findings from Resolution Desk, a read-only pre-trade risk check for Jupiter prediction markets on Solana: what decides a market, where it can end in a dispute, and how long settlement normally takes.">
+<style>
+  @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+  @font-face { font-family: "Body"; src: url("fonts/NotoSerif-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Duo"; src: url("fonts/iAWriterDuoS-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Duo"; src: url("fonts/iAWriterDuoS-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  :root { --ground:#F7F5F0; --ink:#1D2433; --muted:#5B6474; --rule:#D9D4C7; --mark:#3B4CCA; --mark-soft:#C9CEF2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--ground); color: var(--ink); font: 18px/1.7 "Body", "Noto Serif", Georgia, serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 4.5rem 1.4rem 5rem; }
+  .kicker { font: 700 .95rem/1.3 "Duo", ui-monospace, monospace; color: var(--mark); margin: 0 0 1rem; }
+  h1 { font: 700 clamp(2rem, 5vw, 2.9rem)/1.12 "Body", serif; margin: 0 0 1.4rem; letter-spacing: -.01em; }
+  h2 { font: 700 1.45rem/1.3 "Body", serif; margin: 3.2rem 0 .9rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+  p, ul { margin: 0 0 1.1rem; }
+  li { margin: .35rem 0; }
+  a { color: var(--mark); }
+  code { font: .8em/1 "Duo", ui-monospace, monospace; background: #ECE8DD; padding: .12em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+  .tbl { overflow-x: auto; margin: 1.2rem 0 1.4rem; }
+  table { border-collapse: collapse; width: 100%; font: .9rem/1.45 "Duo", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 700; border-bottom: 2px solid var(--ink); padding: .5rem .8rem .5rem 0; }
+  td { border-bottom: 1px solid var(--rule); padding: .55rem .8rem .55rem 0; }
+  .chart { margin: 1.4rem 0 1.8rem; }
+  .row { display: grid; grid-template-columns: 11rem 1fr; gap: .2rem 1rem; align-items: center; margin: .7rem 0; }
+  .lab { font: 700 .9rem/1.3 "Duo", monospace; }
+  .bar { position: relative; height: 1.1rem; }
+  .bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+  .long { background: var(--mark-soft); }
+  .med { background: var(--mark); }
+  .val { grid-column: 2; font: .82rem/1.3 "Duo", monospace; color: var(--muted); }
+  .val em { font-style: normal; }
+  figcaption { font-size: .85rem; color: var(--muted); margin-top: .6rem; }
+  footer { margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  @media (max-width: 560px) { body { font-size: 17px; } .row { grid-template-columns: 1fr; } .val { grid-column: 1; } }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker"><a href="index.html">Resolution Desk</a> · settlement findings</p>
+<h1>Resolution Desk: what the data says</h1>
+<p>Written 5 December 2026 from runs this tool made against the Jupiter Prediction API and Solana mainnet. Every number below is copied from a generated report, and each report footnotes every number to the exact request (URL, UTC fetch time, HTTP status, sha256 of the body) kept in its call ledger. Each claim here names the report and footnote it comes from. The cited reports and the call ledgers their footnotes name are in <code>evidence/</code>; ledgers are gzipped (<code>gunzip -k</code>), which leaves the recorded sha256 of each response body unchanged. The reports refer to them under their original <code>runs/</code> paths.</p>
+<h2>1. Normal settlement takes minutes, not hours</h2>
+<figure class="chart" aria-label="Median and longest settlement time per step, in minutes">
+  <div class="row"><span class="lab">Close to resolving</span><span class="bar"><span class="long" style="width:35.3%"></span><span class="med" style="width:15.1%"></span></span><span class="val">3.3 min <em>median</em> · 7.7 min <em>longest</em></span></div>
+  <div class="row"><span class="lab">Resolving to settled</span><span class="bar"><span class="long" style="width:76.1%"></span><span class="med" style="width:49.5%"></span></span><span class="val">10.8 min <em>median</em> · 16.6 min <em>longest</em></span></div>
+  <div class="row"><span class="lab">Close to settled</span><span class="bar"><span class="long" style="width:100.0%"></span><span class="med" style="width:21.6%"></span></span><span class="val">4.7 min <em>median</em> · 21.8 min <em>longest</em></span></div>
+  <figcaption>Dark bar: median. Light bar: longest seen. Jupiter Forecast, 3 to 4 Dec 2026, 5-minute polling.</figcaption>
+</figure>
+<p>A 25-hour <code>watch</code> of Jupiter Forecast (<code>bisonfi</code>) markets ran from 3 Dec 15:20 UTC at a 5-minute interval: 300 ticks, 1,694 markets tracked (<code>evidence/day1/watch-report.md</code>, footnotes 1 to 4).</p>
+<div class="tbl"><table><thead><tr><th>Step</th><th>Markets seen making it</th><th>Median</th><th>Shortest</th><th>Longest</th></tr></thead><tbody><tr><td>Close to resolving</td><td>300</td><td>3.3 min</td><td>1 s</td><td>7.7 min</td></tr><tr><td>Resolving to settled</td><td>318</td><td>10.8 min</td><td>5.2 min</td><td>16.6 min</td></tr><tr><td>Close to settled</td><td>970</td><td>4.7 min</td><td>25 s</td><td>21.8 min</td></tr></tbody></table></div>
+<p>Source: <code>evidence/day1/watch-report.md</code>, sections "Close to resolving" (footnotes 5 to 13), "Resolving to settled" (92 to 100) and "Close to settled" (168 to 176).</p>
+<p>Each duration is measured from the first tick that showed the new state, so it can be up to one polling interval (5 min) longer than the real one. Close-to-settled counts every market seen unsettled and then settled (footnote 168), so it includes markets whose resolving step fell between two ticks; that is why it has more observations than the other two rows.</p>
+<p>What this means for a holder: if a 15-minute Bitcoin window closed more than about 22 minutes ago and has not settled, it is outside everything this watch saw on 3 and 4 December.</p>
+<h2>2. Six markets have said "resolving" for 178 days</h2>
+<p>On 5 Dec at 19:06 UTC the API listed 3 Forecast events and 6 markets, all in lifecycle <code>resolving</code> and all past close (<code>evidence/memo/2026-12-05T19-06-09-330Z.md</code>, footnotes 2 to 5). They closed on 10 and 11 June 2026, 177.7 to 177.8 days earlier (same report, "Past close and not settled", footnotes 1 and 6 to 17). None of them has a fallback clause in its rules; the API returned no rules text at all for the one card we ran.</p>
+<p>The chain tells a different story. For <code>BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP</code> (<code>evidence/memo/card-BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP-2026-12-05T19-05-40-268Z.md</code>):</p>
+<ul><li>The API says status <code>closed</code>, lifecycle <code>resolving</code>, result none (footnote 3).</li><li><code>getAccountInfo</code> on the market account returns no account (footnote 8). It is closed or was never created.</li><li><code>getTokenSupply</code> on the Up outcome mint returns a supply of 0 (footnote 9).</li></ul>
+<p>So the API shows a market waiting to settle while Solana has no market account left to settle. The API status looks stale. The supply of 0 does not show that no one holds a position: every Forecast outcome mint read on 3 Dec had a supply of 0, open markets included, so this tool cannot yet measure positions from the mint. The tool reads the accounts directly instead of trusting the API's summary, which is how the disagreement shows up. We checked one of the six markets onchain; the other five have not been checked.</p>
+<h2>3. Old windows cannot be cross-checked on public data</h2>
+<p><code>check</code> on the same market returned "insufficient public data" (<code>evidence/memo/check-BISON-DtrKKWUSnyVGWVNJs9GEyxwncnHMCKJLyazrA9dSityH-UP-2026-12-05T19-05-43-015Z.md</code>). Coinbase still serves the window's one-minute candles: $61,144.93 at the start and $61,491.98 at the end, a move of $347.05 Up. Kraken serves only about its last twelve hours of one-minute candles, so its prices for a June window are missing, and with one venue the tool cannot measure the gap between sources. The rules name the Chainlink BTC/USD data stream, which is not freely readable; <code>check</code> is an independent cross-check and says so.</p>
+<p>What this means: <code>check</code> is useful for markets that closed within the last twelve hours, which covers every market in the normal settlement range in section 1.</p>
+<h2>4. The listing shrank on 5 December</h2>
+<p>The 3 to 4 December watch tracked 1,694 Forecast markets. On 5 December, a full read of <code>/events</code> for Forecast returned 6 markets in one page (<code>evidence/memo/2026-12-05T19-06-09-330Z.md</code>, footnotes 2 to 4), and the new <code>watch</code> started at 19:04 UTC listed 6 on its first tick (<code>runs/day2/watch.log</code>). New 15-minute Bitcoin windows were not being listed at that time. We do not know why: a weekend pause, a product change or an API change would all look the same from here. The second-day watch in <code>runs/day2/</code> will show whether listings return.</p>
+<h2>Limits</h2>
+<ul><li>One 25-hour watch on one provider. Durations have 5-minute resolution.</li><li>Lifecycle for Polymarket and Kalshi markets is derived, not sent by the API; this memo uses Forecast only.</li><li>Rules analysis is pattern matching on text. It finds phrases; it does not judge them.</li><li>Jupiter blocks requests from the US and South Korea. Every run here was made from Canada.</li></ul>
+<footer>Generated from <code>MEMO.md</code> by <code>src/page.ts</code>. Every number traces to a generated report in <code>runs/</code> and from there to the exact API or RPC request in its call ledger.</footer>
+</main>
+</body>
+</html>
