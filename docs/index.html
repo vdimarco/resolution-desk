@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cassandra: who decides your market?</title>
-<meta name="description" content="Name a prediction market on Jupiter and Cassandra tells you who decides it, before you buy. She reads the rules of every open market and quotes the exact sentence. Free JSON feed for bots.">
-<meta property="og:title" content="Cassandra: who decides your market?">
-<meta property="og:description" content="She read the rules of every open prediction market on Jupiter. $544M sits in markets that name no source at all.">
+<title>Cassandra · Know what makes your trade pay out</title>
+<meta name="description" content="Check what counts as a win on a Jupiter prediction market, with the exact rule and its source, before you trade.">
+<meta property="og:title" content="Cassandra · Know what makes your trade pay out">
+<meta property="og:description" content="Same market headline, different payout conditions. Check the rules behind Jupiter prediction markets before you trade.">
 <meta property="og:image" content="img/cassandra.jpg">
 <meta name="theme-color" content="#080705">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,11 +44,12 @@
   .hero { position: relative; padding: 40px 0 30px; }
   .grid { position: absolute; left: -40px; right: -40px; bottom: -40px; height: 340px; background: repeating-linear-gradient(0deg, rgba(230,195,106,.6) 0 2px, transparent 2px 80px), repeating-linear-gradient(90deg, rgba(255,90,31,.55) 0 2px, transparent 2px 80px); transform: perspective(420px) rotateX(58deg); transform-origin: 50% 100%; animation: floor 2.4s linear infinite; -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
   .scan { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: rgba(230,195,106,.10); animation: sweep 5s linear infinite; pointer-events: none; z-index: 3; }
-  .cols { position: relative; z-index: 2; display: flex; flex-wrap: wrap-reverse; gap: 24px 36px; align-items: center; }
+  .cols { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 24px 36px; align-items: center; }
   .cols > .l { flex: 999 1 500px; min-width: 0; }
   .kicker { font: 14px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--ember); animation: pulse 2.6s ease-in-out infinite; }
   h1 { font: 400 clamp(42px, 5.6vw, 80px)/1.02 var(--carve); letter-spacing: .04em; margin: 14px 0 0; text-transform: uppercase; color: #FFFFFF; text-shadow: -2px 0 var(--ember), 2px 0 var(--gold); animation: glitch 6s steps(1) infinite; }
   .l > p { font-size: clamp(19px, 2vw, 23px); line-height: 1.4; max-width: 26em; margin: 18px 0 0; color: var(--soft); }
+  .l > .btn { margin-top: 22px; }
 
   .ask { margin-top: 26px; }
   .ask label { display: block; font: 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
@@ -103,12 +104,13 @@
   .link { min-height: 48px; padding: 0 6px; font: 14px var(--mono); background: transparent; color: var(--gold); border: 0; text-decoration: underline; text-underline-offset: 4px; }
   .receipt { padding: 12px clamp(18px, 3vw, 28px); border-top: 1px dashed var(--line2); background: var(--bg); font: 12.5px/1.6 var(--mono); color: var(--bone); overflow-wrap: anywhere; }
 
-  .steps { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 76px; }
-  .steps > div { flex: 1 1 240px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); padding: 26px 24px; clip-path: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
-  .steps > div:last-child { background: var(--ember); color: var(--bg); box-shadow: none; }
-  .steps i { font: normal 44px/1 var(--carve); color: var(--gold); } .steps > div:last-child i { color: var(--bg); }
-  .steps b { display: block; font: 400 25px var(--carve); margin-top: 10px; color: #FFFFFF; } .steps > div:last-child b { color: var(--bg); }
-  .steps span { display: block; color: var(--muted); margin-top: 6px; } .steps > div:last-child span { color: var(--bg); font-weight: 600; }
+  .compare { position: relative; z-index: 2; margin-top: 46px; scroll-margin-top: 20px; }
+  .compare > p { color: var(--soft); max-width: 46em; margin: 10px 0 18px; }
+  .comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+  .comparison article { padding: 20px 24px; background: var(--panel); border: 1px solid var(--line2); }
+  .comparison h3 { color: var(--gold); font: 400 26px var(--carve); margin: 0; }
+  .comparison p { margin: 10px 0 12px; }
+  .comparison a { font-weight: 700; }
 
   .find { text-align: center; margin-top: 80px; }
   .find .n { font: clamp(64px, 11vw, 150px)/1 var(--carve); color: var(--gold); text-shadow: 0 0 40px rgba(230,195,106,.55), -3px 0 var(--ember); }
@@ -160,9 +162,10 @@
     <div class="scan"></div>
     <div class="cols">
       <div class="l">
-        <div class="kicker">She read the rules. Nobody listened.</div>
-        <h1>Who decides<br>your market?</h1>
-        <p>Every prediction market ends with someone deciding who won. Name a market on Jupiter and Cassandra tells you who that is, before you buy.</p>
+        <div class="kicker">Prediction markets on Jupiter</div>
+        <h1>Know what makes your trade pay out.</h1>
+        <p>Cassandra shows what counts as a win, who verifies it, and the rule behind both. Check a market before you trade.</p>
+        <a class="btn pri" href="#compare">Compare two real contracts</a>
         <div class="ask">
           <label for="ask">I // Name your market</label>
           <input id="ask" type="search" autocomplete="off" placeholder="Try: Fed, Iran, Bitcoin, arrested">
@@ -183,15 +186,26 @@
     </div>
   </div>
 
+  <section class="compare" id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">Same headline. Different payout rules.</h2>
+    <p>Jupiter listed both contracts as “Will Reza Pahlavi lead Iran in 2026?” If he took effective control without qualifying for the title under Kalshi’s rules, they could settle differently.</p>
+    <div class="comparison">
+      <article>
+        <h3>Polymarket</h3>
+        <p>Effective governing control can qualify without a formal title. A consensus of credible reporting verifies the outcome.</p>
+        <a href="?m=POLY-238279#verdict">Open Cassandra verdict</a> · <a href="https://polymarket.com/event/will-reza-pahlavi-lead-iran-in-2026" target="_blank" rel="noopener">Venue rules</a>
+      </article>
+      <article>
+        <h3>Kalshi</h3>
+        <p>Qualifying appointment, election, designation, or succession counts. Interim and acting appointments are excluded.</p>
+        <a href="?m=KXPAHLAVIHEAD-27JAN#verdict">Open Cassandra verdict</a> · <a href="https://kalshi.com/markets/kxpahlavihead/kxpahlavihead/kxpahlavihead-27jan" target="_blank" rel="noopener">Venue rules</a>
+      </article>
+    </div>
+  </section>
+
   <div class="stele" id="verdict">
     <svg viewBox="0 0 860 60" preserveAspectRatio="none" aria-hidden="true"><path d="M2 58 L430 4 L858 58 Z" fill="none" stroke="#E6C36A" stroke-width="2" pathLength="1" stroke-dasharray="1" vector-effect="non-scaling-stroke"></path><path d="M70 53 L430 15 L790 53 Z" fill="none" stroke="#E6C36A" stroke-width="1" pathLength="1" stroke-dasharray="1" vector-effect="non-scaling-stroke"></path></svg>
     <div class="card" id="card" aria-live="polite"><div class="in"><p class="means">Reading the latest markets…</p></div></div>
-  </div>
-
-  <div class="steps">
-    <div><i>I</i><b>You buy</b><span>A share that pays out if you are right.</span></div>
-    <div><i>II</i><b>The event happens</b><span>Or it doesn't. Often it is not that clear.</span></div>
-    <div><i>III</i><b>Someone decides who won</b><span>Cassandra reads this part first.</span></div>
   </div>
 
   <div class="find">
@@ -212,7 +226,7 @@
     <div>
       <h2>How she reads</h2>
       <p>Seven patterns in the rules text, each with a fixed weight. The score is the sum for an event's highest-scoring open market: 4 or more is "Judgement decides", 2 or 3 is "Read the fine print".</p>
-      <p>She quotes the sentence every time so you can disagree. It is pattern matching and has not been tested against past disputes: a flag is a reason to read the rules, not a forecast. Volume is what Jupiter's API reports for the event on Polymarket or Kalshi, not money traded through Jupiter.</p>
+      <p>Cards quote the condition and flagged wording when the API provides them. The score reflects rule patterns. Its ability to predict disputes has yet to be tested. Volume comes from the source venue via Jupiter’s API.</p>
     </div>
     <div id="omens"></div>
   </div>
@@ -231,7 +245,7 @@
 (function () {
   var PAGE = 8, flagged = null, full = null, loadingFull = null;
   var state = { pick: null, q: '', cat: '', shown: { high: PAGE, medium: PAGE, low: PAGE }, copied: false };
-  var LOOK = { high: { v: 'Judgement decides', b: 'JUDGEMENT' }, medium: { v: 'Read the fine print', b: 'FINE PRINT' }, low: { v: 'A source is named', b: 'SOURCE NAMED' } };
+  var LOOK = { high: { v: 'Judgement decides', b: 'JUDGEMENT' }, medium: { v: 'Read the fine print', b: 'FINE PRINT' }, low: { v: 'Check the written rule', b: 'WRITTEN RULE' } };
   var PROV = { polymarket: 'Polymarket', kalshi: 'Kalshi', bisonfi: 'Jupiter Forecast' };
   var CHIPS = [['POLY-90178', 'Jesus returns'], ['POLY-31195', 'Putin out'], ['KXARREST-27JAN', 'Who gets arrested'], ['POLY-89502', 'Bitcoin price'], ['POLY-770450', 'Fed decision']];
   var $ = function (id) { return document.getElementById(id); };
@@ -303,11 +317,6 @@
   function paintLive() {
     if (!flagged) return;
     groups(); hot(); ticker(flagged); status();
-    if (lvMeta.at) {
-      var sum = 0, n = 0;
-      flagged.rows.forEach(function (r) { if (r.flags.some(function (f) { return f.kind === 'consensus-primary'; })) { sum += vol(r); n++; } });
-      setBig(sum);
-    }
   }
   function hot() {
     var ids = lvMeta.hot.slice(0, 8);
@@ -320,7 +329,7 @@
   }
 
   function means(r) {
-    if (!r.flags.length) return 'The rules name a source and none of the seven patterns matched. Read them anyway.';
+    if (!r.flags.length) return 'The seven flags did not match. Read the contract for its exact conditions.';
     var top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
     return data().why[top.kind];
   }
@@ -358,18 +367,19 @@
     var changed = isLive && r.tier !== snap.tier ? ' The verdict has changed since the snapshot, which said "' + LOOK[snap.tier].v + '".' : '';
     var gone = L.state === 'closed' ? ' Jupiter now lists no open market for this event, so this is the last snapshot.' : L.state === 'failed' ? ' A live read was not possible from here (' + esc(L.why) + '), so this is the last snapshot.' : '';
     var top = r.flags.slice().sort(function (a, b) { return b.weight - a.weight; })[0];
-    var quote = top && top.sentence ? '<div class="quote"><small>The rules, word for word</small><div>“' + esc(top.sentence) + '”</div></div>' : '';
+    var condition = r.condition ? '<div class="quote"><small>Resolution condition in the rules</small><div>“' + esc(r.condition) + '”</div></div>' : '';
+    var quote = top && top.sentence && top.sentence !== r.condition ? '<div class="quote"><small>Flagged wording in the rules</small><div>“' + esc(top.sentence) + '”</div></div>' : '';
     var others = r.flags.filter(function (f) { return f !== top; }).map(function (f) { return esc(d.labels[f.kind]); });
     var src = r.sources.length ? '<div class="src">Linked in the rules: ' + r.sources.slice(0, 2).map(function (u) { return '<a href="' + esc(u) + '" rel="noopener nofollow" target="_blank">' + esc(u.replace(/^https?:\/\//, '').slice(0, 56)) + '</a>'; }).join(', ') + '</div>' : '';
     $('card').className = 'card t-' + r.tier;
     $('card').innerHTML = '<div class="band"><div class="v">' + LOOK[r.tier].v + '</div><div class="s">II // HER VERDICT // SCORE ' + r.score + pill + '</div></div>' +
       '<div class="in"><div class="head"><div><div class="title">' + esc(r.title) + '</div><div class="meta">' + esc(PROV[r.provider] || r.provider) + ' · ' + esc(r.category || 'uncategorised') + ' · ' + day(r.close) + ' · ' + r.open + ' open market' + (r.open === 1 ? '' : 's') + (r.yes != null ? ' · ' + (r.open > 1 && r.marketTitle ? '“' + esc(r.marketTitle) + '” ' : '') + 'Yes costs ' + cents(r.yes) : '') + '</div></div>' +
       '<div class="vol"><b>' + money(r.volume) + '</b><small>reported volume</small></div></div>' +
-      '<div class="who"><small>Who decides</small><div>' + esc(r.who) + '</div></div>' + quote +
+      '<div class="who"><small>Who verifies the outcome</small><div>' + esc(r.who) + '</div></div>' + condition + quote +
       '<p class="means"><b>What it means for you.</b> ' + esc(means(r)) + (others.length ? ' Also flagged: ' + others.join(', ').toLowerCase() + '.' : '') + esc(changed) + gone + '</p>' + src +
       '<div class="acts"><a class="btn pri" href="https://jup.ag/prediction/' + encodeURIComponent(r.id) + '" rel="noopener" target="_blank">III // Open on Jupiter</a>' +
       '<button class="btn" id="copy">' + (state.copied ? 'Copied' : 'Copy the warning') + '</button>' +
-      '<button class="link" id="cmp">' + (r.tier === 'low' ? 'Compare: a market with no named source' : 'Compare: a market that names its source') + '</button></div></div>' +
+      '<a class="link" href="#compare">Compare the two contracts</a></div></div>' +
       '<div class="receipt">&gt; ' + (isLive ? 'LIVE RECEIPT' : 'SNAPSHOT RECEIPT') + ' // event ' + esc(r.id) + ' · quoted from market ' + esc(r.market) + ' · read ' + esc(c ? tfmt.format(new Date(c.fetchedAt)) : '') + ' UTC' + (isLive ? ' by your browser' : '') + ' · response sha256 ' + esc(c ? c.sha256.slice(0, 16) : '') + '… · ' + esc(c ? c.url : '') + '</div>';
     var cd = $('card');
     if (!quiet) { cd.classList.remove('dec'); void cd.offsetWidth; cd.classList.add('dec'); } else cd.classList.remove('dec');
@@ -378,7 +388,6 @@
       try { navigator.clipboard.writeText(text); } catch (e) {}
       state.copied = true; card(true);
     };
-    $('cmp').onclick = function () { r.tier === 'low' ? pick('POLY-90178') : pick('POLY-770450'); };
     document.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === r.id ? 'true' : 'false'); });
   }
 
@@ -445,23 +454,6 @@
     $('cat').innerHTML = '<option value="">All categories</option>' + Object.keys(seen).sort().map(function (c) { return '<option' + (c === state.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
   }
 
-  // The headline figure counts up once to a target that live reads may move while it runs.
-  var big = { v: 0, done: false };
-  function setBig(v) { big.v = v; if (big.done) $('fN').textContent = money(v); }
-  function countUp(el, target) {
-    big.v = target;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { big.done = true; el.textContent = money(target); return; }
-    var t0 = null, ms = 1400;
-    function step(t) {
-      if (big.done) return;
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / ms);
-      if (p >= 1) { big.done = true; el.textContent = money(big.v); return; }
-      el.textContent = money(Math.round(big.v * (1 - Math.pow(1 - p, 3)))); requestAnimationFrame(step);
-    }
-    el.textContent = money(target); requestAnimationFrame(step);
-    setTimeout(function () { if (!big.done) { big.done = true; el.textContent = money(big.v); } }, ms + 1200); // a throttled tab still lands on the real figure
-  }
   function ticker(d) {
     var top = d.rows.filter(function (r) { return r.tier === 'high'; }).sort(function (a, b) { return vol(b) - vol(a); }).slice(0, 14).map(function (r) { return esc(r.title.trim()) + ' // ' + money(vol(r)) + ' // JUDGEMENT'; }).join(' &nbsp; ◆ &nbsp; ') + ' &nbsp; ◆ &nbsp; ';
     if ($('ticker').dataset.t !== top) { $('ticker').dataset.t = top; $('ticker').innerHTML = top + top; }
@@ -469,8 +461,9 @@
 
   function head() {
     var d = flagged, t = d.totals, cp = t.byKind['consensus-primary'] || { events: 0, volume: 0 };
-    countUp($('fN'), cp.volume); ticker(d);
-    $('fP').innerHTML = 'sits in ' + cp.events + ' events that name no source at all. They resolve on <em>"a consensus of credible reporting"</em>. She read ' + t.markets.toLocaleString('en-US') + ' open markets in ' + t.events.toLocaleString('en-US') + ' events to find them.';
+    $('fN').textContent = money(cp.volume);
+    ticker(d);
+    $('fP').innerHTML = 'in venue-reported volume across <em>' + cp.events.toLocaleString('en-US') + ' events that rely on a consensus of reporting</em>. Found in ' + t.events.toLocaleString('en-US') + ' Jupiter events in the <a href="data/board.json">' + esc(dfmt.format(new Date(d.fetchedTo))) + ' UTC snapshot</a>.';
     status();
     var order = Object.keys(d.weights).sort(function (a, b) { return d.weights[b] - d.weights[a]; });
     $('omens').innerHTML = order.map(function (k) {
@@ -487,7 +480,7 @@
   fetch('data/flagged.json').then(function (r) { return r.json(); }).then(function (d) {
     flagged = d; head(); cats(); groups();
     var want = new URLSearchParams(location.search).get('m');
-    pick(want && find(want) ? want : (find('POLY-90178') ? 'POLY-90178' : d.rows[0].id));
+    pick(want && find(want) ? want : (find('POLY-238279') ? 'POLY-238279' : d.rows[0].id));
     if (want && !find(want)) pick(want);
     // the rest of the markets, so search covers everything
     loadFull().then(function () { cats(); groups(); hits(); scoreNew(); }).catch(function () {});

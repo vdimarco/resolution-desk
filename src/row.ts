@@ -4,6 +4,7 @@
 
 import type { JupEvent, Market } from "./jupiter.ts";
 import { scoreRules, whoDecides, type Flag, type Tier } from "./risk.ts";
+import { mainCondition, rulesSentences } from "./rules.ts";
 
 /** The API reports money in millionths of a US dollar: buyYesPriceUsd 953000 is $0.953. */
 export const USD_SCALE = 1_000_000;
@@ -26,6 +27,8 @@ export interface BoardRow {
   flags: Flag[];
   /** One plain line: who or what decides this market. */
   who: string;
+  /** A literal resolution condition, when the rule text supplies one. */
+  condition?: string;
   /** The open market the flags are quoted from (highest score; first on a tie). */
   market: string;
   marketTitle: string;
@@ -71,6 +74,7 @@ export function rowFromEvent(ev: ApiEvent, call: number): BoardRow | null {
     tier: best!.risk.tier,
     flags: best!.risk.flags,
     who: whoDecides(best!.risk),
+    condition: mainCondition(rulesSentences(best!.m.rulesPrimary, best!.m.rulesSecondary))?.text,
     market: best!.m.marketId,
     marketTitle: best!.m.title ?? "",
     yes: typeof yesRaw === "number" && Number.isFinite(yesRaw) ? yesRaw / USD_SCALE : null,

@@ -75,6 +75,7 @@ export interface Risk {
   tier: Tier;
   flags: Flag[];
   sources: string[];
+  rulesDocument?: string;
 }
 
 /** High from 4 (one strong flag, or two weaker ones), medium from 2. */
@@ -96,7 +97,7 @@ export function scoreRules(
     // A rules document counts as rules: Kalshi keeps its terms in a PDF.
     if (!pdf) add("no-rules");
     const score = flags.reduce((s, f) => s + f.weight, 0);
-    return { score, tier: tierOf(score), flags, sources: pdf ? [pdf] : [] };
+    return { score, tier: tierOf(score), flags, sources: pdf ? [pdf] : [], rulesDocument: pdf || undefined };
   }
 
   const sentences = rulesSentences(primary, secondary).map((s) => s.text);
@@ -122,7 +123,7 @@ export function scoreRules(
   if (sources.length === 0 && !NAMES_SOURCE.test(text) && !CONSENSUS.test(text)) add("no-source");
 
   const score = flags.reduce((s, f) => s + f.weight, 0);
-  return { score, tier: tierOf(score), flags, sources };
+  return { score, tier: tierOf(score), flags, sources, rulesDocument: pdf || undefined };
 }
 
 /** Shorten a source URL to its host, for a one-line answer. */
@@ -141,7 +142,7 @@ function host(url: string): string {
 export function whoDecides(risk: Risk): string {
   const has = (k: FlagKind) => risk.flags.some((f) => f.kind === k);
   // An image or upload link in the rules is an illustration, not a resolution source.
-  const first = risk.sources.find((u) => !/\.(png|jpe?g|gif|webp|svg)(\?|$)|amazonaws\.com/i.test(u));
+  const first = risk.sources.find((u) => u !== risk.rulesDocument && !/\.(png|jpe?g|gif|webp|svg)(\?|$)|amazonaws\.com/i.test(u));
   const src = first ? host(first) : "";
   if (has("no-rules")) return "Unknown. The API returned no rules for this market.";
   if (has("consensus-primary")) return "A consensus of credible reporting. No source is named.";
@@ -151,7 +152,9 @@ export function whoDecides(risk: Risk): string {
     return `The written rules${src ? ` (${src})` : ""}, plus ${n} dated clarification${n === 1 ? "" : "s"} added later.`;
   }
   if (has("operator-clarification")) return `${src ? `The source at ${src}` : "A named data source"}. If its figure is missing or revised, the operator decides.`;
-  if (has("no-source")) return "Nobody. The rules name no source.";
+  if (has("no-source")) return "The rule text does not identify a verification source.";
   if (has("consensus-backup")) return `${src ? `The source at ${src}` : "A named source"} first. A consensus of reporting is the backup.`;
-  return src ? `The source linked in the rules: ${src}.` : "A source named in the rules.";
+  if (src) return `The source linked in the rules: ${src}.`;
+  if (risk.rulesDocument) return "See the venue’s contract terms for verification sources.";
+  return "Check the written rule for the verification source.";
 }
